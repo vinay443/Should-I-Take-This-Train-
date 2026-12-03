@@ -2,30 +2,30 @@
 
 Newest first. Say "continue from PROGRESS.md" to pick up where this stops.
 
-## Where this stopped (2026-10-17, 21:10)
+## Where this stopped (2026-12-03): finished, v1.0
 
-**Everything is merged (PRs #46-#73), nothing is open.** Today: round 11 (weekdays vs
-weekends, Undo for crowd reports, progress towards a delay model), the Harbour line from its
-DOWN PDF (items 26a-26f), round 12 (items 46-53: why there is no train, journeys with one
-change and asking each part, `sitt-timetable-reload`) and round 13 (items 54-58: each part
-from the command line and the bot, docs, a backtest of the baseline, review fixes, the
-line-state backtest per line).
+**The project is wrapped up and tagged v1.0.** Everything is merged and nothing is open. A
+final check on 3 December 2026: lint and format clean, all 805 tests pass, the three
+browser checks (`check_web_offline.py`, `check_web_patterns.py`, `check_web_a11y.py` with
+axe) pass with no accessibility violations, and CI is green on Linux and Windows.
 
-**Checked on your PC at 21:00:** the reload worked (895 main line and 312 Harbour trains,
-2,631 readings), and the running app answers CSMT → Panvel, Kalyan → Panvel (the 21:04 fast,
-change at Kurla, 21:51 slow) and explains Panvel → CSMT. After a `git pull` and `uv sync`,
-restart `sitt-web` to get round 13's changes (no reload needed).
+Your PC has the full timetable (895 main line, 312 Harbour trains) since 17 October. To get
+the last changes there: `git pull`, `uv sync`, restart `sitt-web`.
 
-What moves the project next, in order:
-1. **More readings.** Press **Check live first** at different times over the next week or
-   two; a check on Sunday turns on the weekday/weekend switch (3 weekdays and 1 weekend day
-   so far). `python -m sitt.models.baseline_check` then says when there are enough runs
-   (200) to decide how the typical past delay should be worked out, and Delay patterns'
-   "Towards a delay model" when `sitt-retrain` can train one (4 of 28 days).
-2. **The Harbour UP PDF** (item 26b) into the project folder, then
-   `uv run sitt-timetable-reload scratch`: trains towards CSMT on the Harbour line.
-3. **Mobond permission** for live CSMT-Kalyan, Harbour and Western locals.
-4. Item 5 (2027 holidays) once Maharashtra publishes the list, usually Nov-Dec.
+If you ever pick it up again, what is left needs outside data, not code (README, "Status"):
+more readings (Check live first; the weekday/weekend split, the baseline decision at 200
+runs and a real delay model at 28 days follow by themselves), the Harbour UP PDF (item
+26b), the 2027 holidays once Maharashtra publishes them (item 5; checked 3 December: not
+yet), and Mobond's permission.
+
+## 2026-12-03
+
+### Wrap-up: v1.0
+- Final checks as above; README's roadmap replaced by a "Status" section (what it does,
+  what is left, how to resume) and a status line at the top; PLAN.md marked finished.
+- 2027 holidays re-checked: only unofficial "expected" lists (officeholidays.com,
+  calendarlabs, marathicalendar.in and similar), no state notification; item 5 stays open.
+- Tagged `v1.0` with a GitHub release.
 
 ## 2026-10-17
 

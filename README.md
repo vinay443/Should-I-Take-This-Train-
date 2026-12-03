@@ -3,6 +3,9 @@
 Helps you decide whether to board the Mumbai local in front of you or wait for the next one.
 The first target is the Central line around Kalyan.
 
+**Status: finished (v1.0, December 2026).** Everything planned works on real data; what is
+left needs outside data rather than code ([Status](#status)).
+
 **The easiest way to use it is the web app:** `uv run sitt-web` opens a page in your browser
 where you pick a trip, see which train to take with its predicted delay and crowding, check
 live status on demand, log how crowded your train was, and see how late trains have really
@@ -383,43 +386,43 @@ models/           trained models (gitignored)
 | [`web.md`](docs/web.md) | The web app (`sitt-web`): what the page does, using it on a phone, and its JSON API |
 | [`dashboard.md`](docs/dashboard.md) | Running and deploying the dashboard |
 
-## Roadmap
+## Status
 
-Done:
+**Finished: v1.0, December 2026.** All 58 items in [`PLAN.md`](PLAN.md) that could be done
+in code are done; the full history is in [`PROGRESS.md`](PROGRESS.md).
 
-1. **Data source research.** What exists and how reliable it is.
-2. **Timetable.** The official PDFs, with supplements, converted and loaded; manual overrides
-   and the movable holidays for 2026.
-3. **Live collector** for NTES, run by hand, with a run log, a health report and Telegram
-   alerts.
-4. **Data-quality checks** on what it collects.
-5. **Crowd logging bot**, with reports matched to scheduled trains, saved routes, `/commute`,
-   a morning message and a one-tap crowd prompt.
-6. **Synthetic data, baselines and a LightGBM delay model**, evaluated by time.
-7. **Crowding estimate** from rules and your own reports.
-8. **Megablock table**, with fetching of dates and manual entry of details.
-9. **Recommender**, in the bot (`/next`, `/why`) and the dashboard.
-10. **Dashboard.**
-11. **A pipeline for real-data models** that waits until there is enough data and promotes a
-    model only if it beats the baselines.
-12. **Parquet export and compaction.**
-13. **`sitt-next`**: the recommender from the command line, for any time or train.
-14. **Live readings in recommendations**: a recent reading replaces a train's predicted
-    delay, late trains that can still be caught are listed, and the train ahead's delay
-    feeds crowding ([`recommender.md`](docs/recommender.md#live-readings)).
+What it does:
 
-Next, roughly in order:
+- **Timetable** from Central Railway's official PDFs, with supplements and manual overrides:
+  895 main-line trains, and optionally the Harbour line's 312 trains away from CSMT, loaded
+  in one command (`sitt-timetable-reload`).
+- **Live delays** from NTES, fetched only when you ask (**Check live first** or
+  `sitt-collect`; nothing runs in the background), with data-quality checks.
+- **Recommender**: which train to take, with predicted delay and crowding, why, and what a
+  live reading changed; between the main and Harbour lines, the quickest journey with one
+  change. In the **web app** (phone-friendly, works offline with the last answer), the
+  **Telegram bot**, the **dashboard** and **`sitt-next`**.
+- **Crowd reports** from the bot and the web app (with Undo), which adjust the estimate.
+- **Delay patterns** by part of the day, direction and train type, with a weekday/weekend
+  switch that turns itself on once there are readings on two weekend days.
+- **Models and backtests**: baselines, a LightGBM model trained on synthetic data, a
+  pipeline (`sitt-retrain`) that trains on real data only once there is enough (28 days)
+  and keeps a model only if it beats the baselines, and backtests of live-reading drift,
+  line state and the "typical past delay" baseline (`python -m sitt.models.baseline_check`).
 
-1. **Let real data accumulate**, by running `sitt-collect` by hand when convenient, and watch
-   it with `sitt-health` and `sitt-dq`. Without a schedule it grows slowly, so `sitt-retrain`
-   will take a long time to have enough.
-2. **Ask Mobond for permission.** NTES doesn't cover CSMT–Kalyan locals, which is the core of
-   this project. The adapter is ready and off.
-3. **Log crowding**, ideally with a saved route so the bot asks after each commute. Tune the
-   crowding rules once there are enough reports.
-4. **Read the first real model results sceptically** when `sitt-retrain` produces them, and
-   check the synthetic assumptions against reality.
-5. **Add the 2027 holidays** when Maharashtra publishes them (the entries are there, marked
-   tentative).
-6. **Refresh the timetable** when Central Railway publishes a new main-line edition.
-7. **Other lines** only after that: see [`expansion-assessment.md`](docs/expansion-assessment.md).
+What is left, none of it code:
+
+1. **Readings.** Pressing **Check live first** now and then is all it takes. With enough
+   days, Delay patterns' weekday/weekend split appears, `baseline_check` says whether the
+   baseline should count each run once (at 200 runs), and `sitt-retrain` trains a real
+   delay model (at 28 days).
+2. **The Harbour UP PDF** (`UP HB REVISED PTT WEF 01.05.2026.pdf`) from Central Railway's
+   timetable page, then `uv run sitt-timetable-reload <folder>`: Harbour trains towards CSMT.
+3. **The 2027 holidays** once Maharashtra publishes its list (checked 3 December 2026: not
+   yet; only unofficial "expected" lists). The entries are in `src/sitt/holidays.toml`,
+   marked tentative.
+4. **Mobond's permission**, for live CSMT-Kalyan, Harbour and Western locals (the adapter is
+   ready and off), and a new timetable edition when Central Railway publishes one.
+
+To pick it up again: `git pull`, `uv sync`, then start from "Where this stopped" in
+[`PROGRESS.md`](PROGRESS.md).

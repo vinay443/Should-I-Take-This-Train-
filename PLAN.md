@@ -1,5 +1,7 @@
 # PLAN
 
+**Finished: v1.0 (2026-12-03).** Open items 5 and 26b wait on outside data, not code.
+
 Goal: a user picks a route (and optionally a train and a time) and gets a delay and crowding
 prediction with a short explanation, from a free, local-only stack. Collection is run by
 hand only; nothing runs in the background.
@@ -58,7 +60,7 @@ setting.
 **Done when:** README install/run/test sections are accurate, no doc tells the reader that a
 background collector is running, `.env.example` lists the new setting.
 
-### 5. 2027 movable holidays — [ ] (blocked on outside data)
+### 5. 2027 movable holidays — [ ] (blocked on outside data; checked 2026-12-03: no official list yet)
 Maharashtra usually publishes the next year's list in November–December. The 2027 entries
 are already in `holidays.toml`, marked tentative.
 **Done when:** the official 2027 list is out and the entries are updated to
