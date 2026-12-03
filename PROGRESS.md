@@ -4,7 +4,7 @@ Newest first. Say "continue from PROGRESS.md" to pick up where this stops.
 
 ## Where this stopped (2026-12-03): finished, v1.0
 
-**The project is wrapped up and tagged v1.0.** Everything is merged and nothing is open. A
+**The project is wrapped up as v1.0.** Everything is merged and nothing is open. A
 final check on 3 December 2026: lint and format clean, all 805 tests pass, the three
 browser checks (`check_web_offline.py`, `check_web_patterns.py`, `check_web_a11y.py` with
 axe) pass with no accessibility violations, and CI is green on Linux and Windows.
@@ -25,7 +25,9 @@ yet), and Mobond's permission.
   what is left, how to resume) and a status line at the top; PLAN.md marked finished.
 - 2027 holidays re-checked: only unofficial "expected" lists (officeholidays.com,
   calendarlabs, marathicalendar.in and similar), no state notification; item 5 stays open.
-- Tagged `v1.0` with a GitHub release.
+- The `v1.0` tag couldn't be pushed from the cloud session (tags and releases are blocked
+  there). To add it from the PC: `git pull`, then `git tag -a v1.0 -m "v1.0"` and
+  `git push origin v1.0`.
 
 ## 2026-10-17
 
