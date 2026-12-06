@@ -2,9 +2,9 @@
 
 Newest first. Say "continue from PROGRESS.md" to pick up where this stops.
 
-## Where this stopped (2026-12-03): finished, v1.0
+## Where this stopped (2026-12-06): finished, v1.0 (plus one bug-fix pass)
 
-**The project is wrapped up as v1.0.** Everything is merged and nothing is open. A
+**The project is wrapped up as v1.0**, with one bug-fix pass since (item 59, 6 December). Everything is merged and nothing is open. A
 final check on 3 December 2026: lint and format clean, all 805 tests pass, the three
 browser checks (`check_web_offline.py`, `check_web_patterns.py`, `check_web_a11y.py` with
 axe) pass with no accessibility violations, and CI is green on Linux and Windows.
@@ -17,6 +17,32 @@ more readings (Check live first; the weekday/weekend split, the baseline decisio
 runs and a real delay model at 28 days follow by themselves), the Harbour UP PDF (item
 26b), the 2027 holidays once Maharashtra publishes them (item 5; checked 3 December: not
 yet), and Mobond's permission.
+
+## 2026-12-06
+
+### Item 59: a bug hunt from the cloud (done, PR #76)
+With your PC out of reach, a sweep for bugs nobody had hit, on the sample main line plus the
+real Harbour trains, with random live readings (late, early, absurd, cancelled):
+- **Web API:** about 6,900 requests with odd input (unknown, empty, very long, SQL-like and
+  non-Latin station names; impossible times and dates; junk in every field; malformed crowd
+  reports; odd ids to Undo) at three times of day: no server error, every error a readable
+  message.
+- **Bot:** about 5,200 `/next` messages (random words, days, times, "live") and 4,000
+  free-text crowd reports: no crash, no empty reply or `/why`.
+- **Recommender:** 1,620 trips checked against rules that must always hold (each listed
+  train calls at both stations in order, arrives after it leaves and isn't predicted to leave
+  before the time asked; the pick is never cancelled or a ladies' special and arrives within
+  the allowed minutes of the earliest; journeys with a change keep 5-60 minutes at the
+  change). It reached live readings, cancellations, 247 journeys with a change and both the
+  "very late" and "crowding" rules: no violation.
+- **Command line:** 25 odd invocations of every tool: plain messages, no tracebacks.
+Fixed, the two things it found:
+1. Comparing just one train (`sitt-next -n 1`, or `n=1` to the web API) said "it is the only
+   train running that I can see", though others may run minutes later. Now "the next train
+   (only 1 compared, as asked)" (rule `first`).
+2. `sitt-next -n 0` and `-n -3` were quietly taken as 1; they are now refused with a message,
+   as the web API refuses them.
+4 tests, failing on the old code.
 
 ## 2026-12-03
 

@@ -139,7 +139,7 @@ class Recommendation:
     options: list[Option]
     choice: int | None  # index into options, or None when nothing can be recommended
     reason: str  # the one-line recommendation
-    rule: str  # which rule decided it: earliest, crowding, very_late, only, none
+    rule: str  # which rule decided it: earliest, crowding, very_late, only, first, none
     level: str  # model, baseline or timetable
     synthetic: bool = False
     notes: list[str] = field(default_factory=list)
@@ -259,7 +259,12 @@ def choose(options: list[Option], settings: RecommendSettings) -> tuple[int | No
         )
     else:
         later = [i for i in running if i != pick]
-        if not later:
+        if not later and settings.candidates == 1:
+            # Only one train was compared (`sitt-next -n 1`, `n=1`): others may well run
+            # soon after, so don't call it the only one.
+            rule = "first"
+            detail = "the next train (only 1 compared, as asked)"
+        elif not later:
             rule = "only"
             detail = "it is the only train running that I can see"
         else:
@@ -643,6 +648,8 @@ RULE_EXPLANATIONS = {
     "very_late": "The train that would arrive first is running very late, which makes its "
     "arrival time unreliable, and another train arrives soon after.",
     "only": "It is the only train I can see that is running.",
+    "first": "Only one train was compared, as asked, so this is simply the next one; others "
+    "may run soon after.",
     "none": "Nothing could be recommended.",
 }
 

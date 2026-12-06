@@ -312,3 +312,13 @@ def test_train_prefers_the_asked_day_and_names_another_day(db, capsys):
     code, out, _ = run(db, capsys, "KYN", "CSMT", "--at", "07:00", "--train", "04:15", "-n", "8")
     assert code == 0
     assert "The 04:15 slow on Wed 14 Oct to CSMT (90102):" in out
+
+
+@pytest.mark.parametrize("n", ["0", "-3", "x"])
+def test_n_must_be_at_least_one(n, capsys):
+    from sitt import next_cli
+
+    with pytest.raises(SystemExit) as exit_:
+        next_cli.main(["KYN", "CSMT", "-n", n])
+    assert exit_.value.code == 2
+    assert "not a whole number of at least 1" in capsys.readouterr().err
