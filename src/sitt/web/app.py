@@ -514,12 +514,16 @@ def _undoable(source: str, reported_at: datetime, now: datetime) -> bool:
 
 
 def static_version() -> str:
-    """A hash of every static file: it changes whenever any part of the page does."""
+    """A hash of every static file and the navigation: it changes whenever any part of the
+    page does."""
     digest = hashlib.sha256()
     for path in sorted(STATIC.rglob("*")):
         if path.is_file():
             digest.update(path.relative_to(STATIC).as_posix().encode())
             digest.update(path.read_bytes())
+    # The navigation written into every page comes from code, not a static file: renaming
+    # or recolouring a line must still give phones a new worker and fresh pages.
+    digest.update(rail("/").encode())
     return digest.hexdigest()[:12]
 
 

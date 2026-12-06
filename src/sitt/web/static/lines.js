@@ -27,12 +27,18 @@ function fail(text) {
   message.hidden = false;
 }
 
+// Set when the service worker answered from its copy because the PC couldn't be reached.
+let offline = false;
+
 async function getJSON(url) {
   const response = await fetch(url);
   const body = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(body.error || `The app answered ${response.status}.`);
+  if (response.headers.get("X-Sitt-Offline")) offline = true;
   return body;
 }
+
+const NOT_LIVE = " Not live: the app on your PC can't be reached, so this is the copy kept on this device.";
 
 function statusText(line) {
   return line.loaded ? `${count(line.trains, "train", "trains")} loaded` : "No timetable yet";
@@ -42,7 +48,7 @@ async function showAll() {
   const lines = await getJSON("/api/lines");
   const loaded = lines.filter((line) => line.loaded).length;
   $("subtitle").textContent =
-    `${lines.length} suburban lines. ${loaded ? `Trips can be planned on ${loaded} of them.` : "No timetable is loaded yet."}`;
+    `${lines.length} suburban lines. ${loaded ? `Trips can be planned on ${loaded} of them.` : "No timetable is loaded yet."}${offline ? NOT_LIVE : ""}`;
   $("line-grid").replaceChildren(...lines.map((line) =>
     el("li", {},
       el("a", { class: "line-card", href: `/lines/${line.key}`, colour: line.colour },
@@ -63,7 +69,7 @@ async function showOne(key) {
   $("eyebrow").replaceChildren(dot(), line.railway);
   $("eyebrow").hidden = false;
   $("title").textContent = line.name;
-  $("subtitle").textContent = line.route;
+  $("subtitle").textContent = line.route + (offline ? `.${NOT_LIVE}` : "");
 
   $("facts").replaceChildren(
     fact("Trains", line.trains.toLocaleString("en-IN")),
@@ -95,7 +101,8 @@ async function showOne(key) {
 
 const parts = location.pathname.split("/").filter(Boolean); // ["lines"] or ["lines", key]
 (parts.length > 1 ? showOne(decodeURIComponent(parts[1])) : showAll()).catch((error) => {
+  const what = parts.length > 1 ? "This line's details come" : "The line list comes";
   fail(navigator.onLine === false || error instanceof TypeError
-    ? "Can't reach the app on your PC right now. The line list comes back as soon as it's running."
+    ? `Can't reach the app on your PC right now. ${what} back as soon as it's running.`
     : error.message);
 });

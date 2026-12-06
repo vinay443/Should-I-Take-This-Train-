@@ -63,7 +63,8 @@ self.addEventListener("fetch", (event) => {
     // page (the API docs, raw JSON) is never stored; offline it falls back to the main page.
     const page = PAGES.includes(url.pathname);
     event.respondWith(networkFirst(request, page ? url.pathname : "/", page));
-  } else if (LOOKUPS.includes(url.pathname)) {
+  } else if (LOOKUPS.includes(url.pathname) || url.pathname.startsWith("/api/lines/")) {
+    // One line's page data is kept per line, so a line page opened before works offline.
     event.respondWith(networkFirst(request, url.pathname, true));
   } else if (SHELL.includes(url.pathname + url.search)) {
     event.respondWith(cacheFirst(request));

@@ -143,3 +143,28 @@ def test_every_page_carries_the_navigation_with_itself_marked(client):
 
 def test_an_unknown_line_page_is_not_found(client):
     assert client.get("/lines/hyperloop").status_code == 404
+
+
+def test_on_a_line_page_the_phone_lines_tab_marks_the_section(client):
+    tab = re.compile(r'<a href="/lines"( aria-current="[a-z]+")?>')
+    assert tab.search(client.get("/lines/harbour").text).group(1) == ' aria-current="true"'
+    assert tab.search(client.get("/lines").text).group(1) == ' aria-current="page"'
+    assert tab.search(client.get("/").text).group(1) is None
+
+
+def test_line_data_is_kept_for_offline(client):
+    source = client.get("/sw.js").text
+    assert '"/api/lines"' in source and 'url.pathname.startsWith("/api/lines/")' in source
+
+
+def test_the_version_changes_with_the_navigation(monkeypatch):
+    before = web.static_version()
+    monkeypatch.setattr(web, "rail", lambda path: "<nav>renamed line</nav>")
+    assert web.static_version() != before
+
+
+def test_every_page_has_a_skip_link_to_its_content(client):
+    for path in web.SHELL_PAGES:
+        page = client.get(path).text
+        target = re.search(r'<a class="skip" href="#([a-z-]+)"', page)
+        assert target and f'id="{target.group(1)}"' in page, path

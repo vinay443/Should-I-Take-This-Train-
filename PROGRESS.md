@@ -44,6 +44,12 @@ yet), and Mobond's permission.
   pass; `check_web_a11y.py` now also audits the line pages and Metro, with no serious or
   critical violations in light and dark, phone and desktop; screenshots looked over at
   390px and 1280px.
+- A cold review found six small things, all fixed with checks that fail on the old code:
+  a line's page was blank offline (its data is now kept per line) and offline line data
+  wasn't marked "not live"; the phone tab bar is more opaque so its labels keep their
+  contrast over the board; on a line's page the phone Lines tab now tells screen readers
+  it is the current section; Patterns, Local railways and Metro got a skip link past the
+  sidebar; and the service worker's version now changes with the navigation too.
 
 ## 2026-12-06
 

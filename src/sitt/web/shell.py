@@ -52,8 +52,11 @@ def rail(path: str) -> str:
         # A line's own page keeps the Lines tab lit on a phone, where the sidebar list is hidden.
         classes = " ".join(c for c in (cls, "near" if href == "/lines" and in_lines else "") if c)
         attr = f' class="{classes}"' if classes else ""
+        # On a line's page the Lines tab (shown on phones only) says it leads to the
+        # current section, as the hidden sidebar link to that line can't.
+        current = ' aria-current="true"' if "near" in classes and path != "/lines" else ""
         tabs += (
-            f'<li{attr}><a href="{href}"{_current(href, path)}>'
+            f'<li{attr}><a href="{href}"{_current(href, path) or current}>'
             f"{_icon(icon)}<span>{label}</span></a></li>"
         )
     lines = "".join(
