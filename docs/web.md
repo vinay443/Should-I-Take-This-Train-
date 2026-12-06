@@ -33,7 +33,9 @@ Every page carries the same navigation, written into the page by the server
 
 **Local railways** (`/lines`) lists the lines, each with its route and whether its
 timetable is loaded. A line's page (`/lines/harbour`) shows its trains (fast and slow),
-its stations drawn as stops on a coloured track, and either a link to plan a trip or, for a
+its stations drawn as stops on a coloured track that forks where the trains do (Harbour
+splits at Vadala Road towards Panvel and Goregaon; Central at Kalyan once its full timetable
+is loaded), and either a link to plan a trip or, for a
 line without a timetable, how to load one. The facts behind it are in `src/sitt/lines.py`;
 the `key` of each line is what the timetable loader writes as `--line`. The data comes
 from `/api/lines` and `/api/lines/{key}`.
@@ -232,7 +234,7 @@ yourself. Interactive docs are at <http://127.0.0.1:8000/api/docs>.
 | `POST /api/collect` | One live collection round (NTES; Mobond only if both its switches are on) |
 | `GET /api/patterns` | Delay by hour, part of the day and direction, from real readings (the **Delay patterns** page) |
 | `GET /api/lines` | Every Mumbai suburban line: name, route, railway, colour, and how many trains and stations of it are loaded |
-| `GET /api/lines/{key}` | One line (`central`, `western`, `harbour`, `transharbour`, `port`, `vasai_diva`): the above plus fast/slow counts and its stations in order; 404 for any other key |
+| `GET /api/lines/{key}` | One line (`central`, `western`, `harbour`, `transharbour`, `port`, `vasai_diva`): the above plus fast/slow counts, its stations in order, and `track`: the line's shape from its trains' stops (a trunk, then a branch for each way the trains split); 404 for any other key |
 | `GET /api/reports` | The latest crowd reports |
 | `POST /api/reports` | Log crowding: `{"station": "KYN", "departure": "08:12", "service": "fast", "crowd": 4}`, and optionally `"line": "harbour"` (sent when you log from a train's row; without it, the station's home line) |
 | `DELETE /api/reports/{id}` | Take back a report logged from the page in the last 15 minutes (`can_undo` in the list); 409 for older ones and the bot's |

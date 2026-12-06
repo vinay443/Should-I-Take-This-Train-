@@ -18,6 +18,35 @@ runs and a real delay model at 28 days follow by themselves), the Harbour UP PDF
 26b), the 2027 holidays once Maharashtra publishes them (item 5; checked 3 December: not
 yet), and Mobond's permission.
 
+## 2026-12-06 (evening)
+
+### Item 61: line pages draw the branches (asked for)
+A line's page used to list its stations in one straight column, so the Harbour line read as
+CSMT … Panvel, King's Circle … Goregaon. It now draws the line the way its trains run: a
+trunk from the city end, the junction marked ("Branches here"), and a column for each
+branch ("Towards Panvel, 17 stations", "Towards Goregaon, 10 stations") joined to the trunk
+by a curved elbow. The rail draws itself in once when the page opens.
+- The shape comes from the timetable, not a hand-made map (`sitt.lines.line_track`): two
+  stations are neighbours if a train calls at one straight after the other; links made by
+  fast trains skipping stations are dropped, longest first, wherever the stations are
+  already joined another way. So Central forks at Kalyan by itself once its Kasara and
+  Khopoli trains are loaded (they are on your PC; the cloud copy has only the sample).
+- Plain CSS for the drawing: each branch column knows its place (`--i`), so the elbow
+  reaches back to the trunk without measuring anything. Track colours are deepened a
+  little on light pages so the lines hold up as graphics.
+- Tests: the real Harbour trains give a trunk to Vadala Road and branches to Panvel and
+  Goregaon with every station drawn once; a fast train skipping stations draws no
+  shortcut. Lint, format, all tests, the offline and accessibility browser checks pass, and
+  an axe run on the Harbour page (phone and desktop, light and dark) finds nothing.
+- A cold review checked the shape on a simulated full Central timetable (922 trains, both
+  directions: trunk to Kalyan, then Kasara and Karjat-Khopoli, in 17 ms) and found one real
+  bug, fixed with a test that fails on the old code: if the loaded trains don't join up
+  (say only CSMT-Thane and Kalyan-Kasara trains), the drawing silently dropped one part;
+  now the page falls back to the plain station list. Also fixed: the draw-in no longer
+  leaves a clip that shaved the junction ring, a branch that forks again is titled with
+  all its ends, nested branch headings step down a level, and long names wrap in narrow
+  branch columns.
+
 ## 2026-12-06 (later)
 
 ### Item 60: the web app redesigned to look like an app (asked for)
