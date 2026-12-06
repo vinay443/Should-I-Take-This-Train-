@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local railways · Should I take this train?</title>
+  <meta name="description" content="Mumbai's suburban lines, and which of them the app has a timetable for.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%234c52e6'/><stop offset='.4' stop-color='%23b03fd2'/><stop offset='.7' stop-color='%23ff5fa8'/><stop offset='1' stop-color='%23ff9a52'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='%2314122e'/><circle cx='16' cy='17' r='9' fill='url(%23g)'/><rect x='5' y='19' width='22' height='1.6' fill='%2314122e'/><rect x='5' y='22.4' width='22' height='1.6' fill='%2314122e'/></svg>">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#14122e">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+  <!--rail-->
+  <header class="top line-hero" id="hero">
+    <p class="eyebrow" id="eyebrow" hidden></p>
+    <h1 id="title">Local railways</h1>
+    <p class="data-line" id="subtitle" aria-live="polite">Loading the lines…</p>
+  </header>
+
+  <main id="main">
+    <p class="message" id="message" role="status" hidden></p>
+
+    <section id="all-lines" aria-labelledby="title" hidden>
+      <ul class="line-grid" id="line-grid"></ul>
+    </section>
+
+    <section id="one-line" hidden>
+      <dl class="facts" id="facts"></dl>
+      <div class="card" id="line-note"></div>
+      <h2 id="stations-heading" hidden>Stations</h2>
+      <ol class="track" id="track" aria-labelledby="stations-heading" hidden></ol>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Line routes are the end-to-end services each line runs. Trips can be planned on lines
+      whose timetable is loaded; the others are listed so you can see what's coming.</p>
+  </footer>
+
+  <script src="/static/lines.js" defer></script>
+</body>
+</html>

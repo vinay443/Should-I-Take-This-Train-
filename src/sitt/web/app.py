@@ -40,6 +40,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from sitt import lines as mumbai_lines
 from sitt import matching, next_cli, patterns
 from sitt.bot.formatting import trip_tags
 from sitt.bot.parsing import parse_time
@@ -52,6 +53,7 @@ from sitt.ingest.timetable import STATION_LIST_ORDER
 from sitt.models.crowding import CROWD_LABELS
 from sitt.recommend import LEVEL_TIMETABLE, Option, Recommendation, explain, recommend
 from sitt.tz import IST
+from sitt.web.shell import rail
 
 STATIC = Path(__file__).parent / "static"
 log = logging.getLogger(__name__)
@@ -261,6 +263,19 @@ def create_app(
             {"code": code, "name": name, "seq": seq, "line": line} for code, name, seq, line in rows
         ]
 
+    @app.get("/api/lines")
+    def lines_list() -> list[dict]:
+        with read() as con:
+            return mumbai_lines.line_summaries(con)
+
+    @app.get("/api/lines/{key}")
+    def line_page_data(key: str) -> dict:
+        with read() as con:
+            detail = mumbai_lines.line_detail(con, key)
+        if detail is None:
+            raise HTTPException(404, f"No Mumbai line called {key!r}.")
+        return detail
+
     @app.get("/api/recommend")
     def recommend_route(
         origin: str = Query(alias="from", min_length=1),
@@ -432,15 +447,32 @@ def create_app(
 
     # Worked out once, when the app starts: restart it after changing the page.
     version = static_version()
-    pages = {name: page_html(name, version) for name in ("index.html", "patterns.html")}
+    pages = {path: page_html(name, version, path) for path, name in PAGE_FILES.items()}
+
+    def page(path: str) -> HTMLResponse:
+        return HTMLResponse(pages[path], headers={"Cache-Control": "no-cache"})
 
     @app.get("/", include_in_schema=False)
     def index() -> HTMLResponse:
-        return HTMLResponse(pages["index.html"], headers={"Cache-Control": "no-cache"})
+        return page("/")
 
     @app.get("/patterns", include_in_schema=False)
     def patterns_page() -> HTMLResponse:
-        return HTMLResponse(pages["patterns.html"], headers={"Cache-Control": "no-cache"})
+        return page("/patterns")
+
+    @app.get("/lines", include_in_schema=False)
+    def lines_page() -> HTMLResponse:
+        return page("/lines")
+
+    @app.get("/lines/{key}", include_in_schema=False)
+    def line_page(key: str) -> HTMLResponse:
+        if f"/lines/{key}" not in pages:
+            raise HTTPException(404, f"No Mumbai line called {key!r}.")
+        return page(f"/lines/{key}")
+
+    @app.get("/metro", include_in_schema=False)
+    def metro_page() -> HTMLResponse:
+        return page("/metro")
 
     @app.get("/manifest.webmanifest", include_in_schema=False)
     def manifest() -> FileResponse:
@@ -463,8 +495,15 @@ def create_app(
 
 # Pages the service worker keeps, and the styles and scripts they load. The pages load
 # these with ?v=<version>, so a new version of the page never runs an old cached script.
-SHELL_PAGES = ("/", "/patterns")
-VERSIONED = ("/static/styles.css", "/static/app.js", "/static/patterns.js")
+PAGE_FILES = {
+    "/": "index.html",
+    "/patterns": "patterns.html",
+    "/lines": "lines.html",
+    **{f"/lines/{line.key}": "lines.html" for line in mumbai_lines.LINES},
+    "/metro": "metro.html",
+}
+SHELL_PAGES = tuple(PAGE_FILES)
+VERSIONED = ("/static/styles.css", "/static/app.js", "/static/patterns.js", "/static/lines.js")
 
 
 def _undoable(source: str, reported_at: datetime, now: datetime) -> bool:
@@ -475,18 +514,23 @@ def _undoable(source: str, reported_at: datetime, now: datetime) -> bool:
 
 
 def static_version() -> str:
-    """A hash of every static file: it changes whenever any part of the page does."""
+    """A hash of every static file and the navigation: it changes whenever any part of the
+    page does."""
     digest = hashlib.sha256()
     for path in sorted(STATIC.rglob("*")):
         if path.is_file():
             digest.update(path.relative_to(STATIC).as_posix().encode())
             digest.update(path.read_bytes())
+    # The navigation written into every page comes from code, not a static file: renaming
+    # or recolouring a line must still give phones a new worker and fresh pages.
+    digest.update(rail("/").encode())
     return digest.hexdigest()[:12]
 
 
-def page_html(name: str, version: str) -> str:
-    """A page with its styles and scripts linked as `?v=<version>`."""
-    html = (STATIC / name).read_text("utf-8")
+def page_html(name: str, version: str, path: str = "/") -> str:
+    """A page with its styles and scripts linked as `?v=<version>` and the app's navigation
+    (marked for `path`) written in at its `<!--rail-->` marker."""
+    html = (STATIC / name).read_text("utf-8").replace("<!--rail-->", rail(path))
     for url in VERSIONED:
         html = html.replace(f'"{url}"', f'"{url}?v={version}"')
     return html

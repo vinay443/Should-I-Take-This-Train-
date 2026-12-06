@@ -80,6 +80,18 @@ def run(db: Path, axe: str) -> list[str]:
                     if page.is_visible("#days-pick"):  # the weekday/weekend switch
                         page.click("#days-toggle label:has(input[value=weekend])")
                         audit(page, axe, f"{tag} patterns weekends", problems)
+                    # Local railways: the list, a loaded line, a line not loaded yet; Metro.
+                    page.goto(url + "lines")
+                    page.wait_for_selector("#all-lines:not([hidden]) .line-card")
+                    audit(page, axe, f"{tag} lines", problems)
+                    page.goto(url + "lines/central")
+                    page.wait_for_selector("#track:not([hidden]) li")
+                    audit(page, axe, f"{tag} line loaded", problems)
+                    page.goto(url + "lines/western")
+                    page.wait_for_selector("#one-line:not([hidden])")
+                    audit(page, axe, f"{tag} line not loaded", problems)
+                    page.goto(url + "metro")
+                    audit(page, axe, f"{tag} metro", problems)
                     page.goto(url)
                     page.wait_for_selector("#answer:not([hidden]) .trains li")
                     page.evaluate("navigator.serviceWorker.ready")

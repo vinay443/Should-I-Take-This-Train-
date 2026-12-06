@@ -378,6 +378,11 @@ def run(db: Path, out: Path) -> None:
 
                     # Other pages opened while online (the API docs, raw JSON) must never
                     # take the main page's place in the phone's copy.
+                    # Local railways opened online: the list and a line's page.
+                    page.goto(url + "lines")
+                    page.wait_for_selector("#all-lines:not([hidden]) .line-card")
+                    page.goto(url + "lines/central")
+                    page.wait_for_selector("#track:not([hidden]) li")
                     page.goto(url + "api/docs")
                     errors.clear()  # the API docs load Swagger from a CDN, offline here
                     page.goto(url + "api/patterns")
@@ -394,6 +399,20 @@ def run(db: Path, out: Path) -> None:
                     line = page.inner_text("#data-line")
                     check(line.startswith("Offline"), f"header says offline: {line[:40]}…")
                     page.screenshot(path=out / f"{name}-{scheme}-offline.png", full_page=True)
+
+                    # The line pages opened before still open, with their data, marked not live.
+                    page.goto(url + "lines/central")
+                    page.wait_for_selector("#one-line:not([hidden])", timeout=10_000)
+                    stations = page.locator("#track li").count()
+                    check(stations > 0, "offline, a line page keeps its stations")
+                    sub = page.inner_text("#subtitle")
+                    check("Not live" in sub, f"offline line page says not live: {sub[:70]}…")
+                    page.goto(url + "lines")
+                    page.wait_for_selector("#all-lines:not([hidden]) .line-card", timeout=10_000)
+                    listed = page.inner_text("#subtitle")
+                    check("Not live" in listed, "offline line list says not live")
+                    page.goto(url)
+                    page.wait_for_selector("#stale:not([hidden])", timeout=10_000)
 
                     live = page.locator("#live")
                     check(

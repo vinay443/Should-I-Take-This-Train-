@@ -14,6 +14,32 @@ It runs until you stop it with Ctrl+C. **Nothing runs in the background**: live 
 fetched only when you press **Check live first**, exactly like `sitt-next --collect`. That
 takes a few seconds, and other requests to the app wait until it is done.
 
+## Look and navigation
+
+The app has one look across its pages ("Bombay dusk"): night indigo, with the departure
+board, the brand mark and the current tab lit by a sunset gradient (cobalt to magenta to
+pink to orange, a palette inspired by Mumbai evenings and the neon-dusk style of recent game
+sites, drawn from scratch). It follows the system's light or dark setting. Motion is CSS
+only and cheap (opacity and transform): pages cross-fade, the current-tab pill glides
+between pages, a fresh answer's board rows flip in once, details slide open. With
+"reduce motion" set, none of it runs.
+
+Every page carries the same navigation, written into the page by the server
+(`src/sitt/web/shell.py`), so it is there on first paint and works offline:
+
+- On a wide screen, a **sidebar**: Trip, Patterns, Metro, then **Local railways** with every
+  Mumbai suburban line (Central, Western, Harbour, Trans-Harbour, Port, Vasai Road-Diva).
+- On a phone, a **tab bar** at the bottom: Trip, Patterns, Lines, Metro.
+
+**Local railways** (`/lines`) lists the lines, each with its route and whether its
+timetable is loaded. A line's page (`/lines/harbour`) shows its trains (fast and slow),
+its stations drawn as stops on a coloured track, and either a link to plan a trip or, for a
+line without a timetable, how to load one. The facts behind it are in `src/sitt/lines.py`;
+the `key` of each line is what the timetable loader writes as `--line`. The data comes
+from `/api/lines` and `/api/lines/{key}`.
+
+**Metro** (`/metro`) is a placeholder for now: Mumbai Metro isn't covered yet.
+
 ## What the page does
 
 - **Pick a trip.** From and To accept a name or a code (`Kalyan`, `KYN`); mistyped stations
@@ -133,8 +159,9 @@ labelled as not live. Serving the app over `https` on your home network would al
 first column too, but needs a certificate the phone trusts; that isn't set up.
 
 The manifest is at `/manifest.webmanifest`, the service worker at `/sw.js`. The worker keeps
-only the two pages (the main page and Delay patterns), their styles, scripts, fonts and
-icons, the station list and the status line. Any other page you open (the API docs, raw
+the app's own pages (the main page, Delay patterns, Local railways and each line's page,
+Metro), their styles, scripts, fonts and
+icons, the station list, the line list and the status line. Any other page you open (the API docs, raw
 JSON) is never kept, and offline it falls back to the main page. Answers are kept by the
 page itself in the browser's storage. The pages load their styles and scripts as
 `?v=<hash of the static files>`, so after an update a phone never runs the new page with
@@ -204,6 +231,8 @@ yourself. Interactive docs are at <http://127.0.0.1:8000/api/docs>.
 | `GET /api/recommend?from=KYN&to=CSMT` | The recommendation and the next trains. Optional `at=08:00`, `date=2026-10-14`, `train=08:12`, `n=8`. With no train between stations on different lines, `change` gives the journey with one change (`from`, `at`, `to`, `first_departs`, `second_departs`) |
 | `POST /api/collect` | One live collection round (NTES; Mobond only if both its switches are on) |
 | `GET /api/patterns` | Delay by hour, part of the day and direction, from real readings (the **Delay patterns** page) |
+| `GET /api/lines` | Every Mumbai suburban line: name, route, railway, colour, and how many trains and stations of it are loaded |
+| `GET /api/lines/{key}` | One line (`central`, `western`, `harbour`, `transharbour`, `port`, `vasai_diva`): the above plus fast/slow counts and its stations in order; 404 for any other key |
 | `GET /api/reports` | The latest crowd reports |
 | `POST /api/reports` | Log crowding: `{"station": "KYN", "departure": "08:12", "service": "fast", "crowd": 4}`, and optionally `"line": "harbour"` (sent when you log from a train's row; without it, the station's home line) |
 | `DELETE /api/reports/{id}` | Take back a report logged from the page in the last 15 minutes (`can_undo` in the list); 409 for older ones and the bot's |
