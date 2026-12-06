@@ -383,6 +383,9 @@ def run(db: Path, out: Path) -> None:
                     page.wait_for_selector("#all-lines:not([hidden]) .line-card")
                     page.goto(url + "lines/central")
                     page.wait_for_selector("#track:not([hidden]) li")
+                    page.goto(url + "stations/KYN")
+                    page.wait_for_selector("#station-one:not([hidden]) .departure")
+                    page.wait_for_function("document.querySelector('.slide.on')?.complete")
                     page.goto(url + "api/docs")
                     errors.clear()  # the API docs load Swagger from a CDN, offline here
                     page.goto(url + "api/patterns")
@@ -411,6 +414,13 @@ def run(db: Path, out: Path) -> None:
                     page.wait_for_selector("#all-lines:not([hidden]) .line-card", timeout=10_000)
                     listed = page.inner_text("#subtitle")
                     check("Not live" in listed, "offline line list says not live")
+                    # A station opened before: its page, trains and first picture still there.
+                    page.goto(url + "stations/KYN")
+                    page.wait_for_selector("#station-one:not([hidden]) .departure", timeout=10_000)
+                    note = page.inner_text("#next-note")
+                    check("Not live" in note, "offline station page says not live")
+                    drawn = page.evaluate("document.querySelector('.slide.on').naturalWidth > 0")
+                    check(drawn, "offline, the station's picture is still shown")
                     page.goto(url)
                     page.wait_for_selector("#stale:not([hidden])", timeout=10_000)
 

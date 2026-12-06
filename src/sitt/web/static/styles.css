@@ -53,6 +53,9 @@
   --sans: "Atkinson Hyperlegible", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
   --dot: "Doto", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --rail-w: 16rem;
+  --sun: #ffd43b;            /* the station-board yellow (fills, never small text on white) */
+  --sun-ink: #8a5a00;        /* yellow as text on light surfaces, 5.9:1 */
+  --violet: #6a4cf0;
   /* Line tracks: the line's colour, deepened on light pages so it holds up as a graphic. */
   --rail-into: #1b1838;
   --rail-amount: 30%;
@@ -65,7 +68,7 @@
     --go: #4fe0c8; --warn: #ff9466; --focus: #b9a6ff; --glass: rgb(24 21 56 / .92);
     --glow-a: rgb(255 95 168 / .18); --glow-b: rgb(76 82 230 / .22);
     --shadow: 0 1px 0 rgb(255 255 255 / .04) inset, 0 10px 30px rgb(0 0 0 / .35);
-    --board: #0c0a22; --rail-into: #14122e; --rail-amount: 12%;
+    --board: #0c0a22; --rail-into: #14122e; --rail-amount: 12%; --sun-ink: #ffd43b; --violet: #a98bff;
     color-scheme: dark;
   }
 }
@@ -75,7 +78,7 @@
   --go: #4fe0c8; --warn: #ff9466; --focus: #b9a6ff; --glass: rgb(24 21 56 / .92);
   --glow-a: rgb(255 95 168 / .18); --glow-b: rgb(76 82 230 / .22);
   --shadow: 0 1px 0 rgb(255 255 255 / .04) inset, 0 10px 30px rgb(0 0 0 / .35);
-  --board: #0c0a22; --rail-into: #14122e; --rail-amount: 12%;
+  --board: #0c0a22; --rail-into: #14122e; --rail-amount: 12%; --sun-ink: #ffd43b; --violet: #a98bff;
   color-scheme: dark;
 }
 
@@ -99,7 +102,8 @@ body::before {
   content: ""; position: fixed; inset: 0 0 auto; height: 70vh; z-index: -1; pointer-events: none;
   background:
     radial-gradient(60% 55% at 85% 0%, var(--glow-a), transparent 70%),
-    radial-gradient(55% 60% at 10% 0%, var(--glow-b), transparent 70%);
+    radial-gradient(55% 60% at 10% 0%, var(--glow-b), transparent 70%),
+    radial-gradient(40% 40% at 60% 35%, rgb(255 212 59 / .07), transparent 70%);
 }
 main, .top, .foot { width: min(46rem, 100% - 2.5rem); margin-inline: auto; }
 
@@ -171,8 +175,8 @@ a { color: var(--pink); text-underline-offset: .18em; }
     max-width: 30rem; margin-inline: auto;
   }
   .brand, .rail-section { display: none; }
-  .rail-tabs { display: grid; grid-template-columns: repeat(4, 1fr); }
-  .rail-tabs a { flex-direction: column; gap: .15rem; padding: .45rem .25rem; font-size: .74rem; color: var(--ink); border-radius: 18px; min-height: 3.2rem; justify-content: center; }
+  .rail-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .rail-tabs a { flex-direction: column; gap: .15rem; padding: .45rem .1rem; font-size: .7rem; color: var(--ink); border-radius: 18px; min-height: 3.2rem; justify-content: center; }
   .rail-tabs .near a { color: var(--ink); font-weight: 700; }
   .rail-tabs .near .icon { color: var(--pink); }
 }
@@ -236,7 +240,8 @@ input:focus-visible { outline: none; border-color: var(--focus); box-shadow: 0 0
   background: var(--raised); border: 1px solid transparent;
   transition: background-color .2s var(--ease), border-color .2s var(--ease);
 }
-.pill:has(input:checked) { background: var(--surface); border-color: var(--ink); font-weight: 700; }
+.pill:has(input:checked) { background: var(--sun); color: #1b1035; border-color: transparent; font-weight: 700; }
+.pill:has(input:checked) input { accent-color: #1b1035; }
 .pill input { accent-color: var(--pink); margin: 0; }
 .later { display: inline-flex; gap: .5rem; flex-wrap: wrap; }
 .later input { width: auto; min-height: 2.6rem; }
@@ -248,8 +253,11 @@ button { font: inherit; }
   font-weight: 700; letter-spacing: .005em;
   transition: transform .15s var(--ease), filter .2s, background-color .2s, box-shadow .2s;
 }
-.primary { background: var(--ink); color: var(--bg); border: 0; }
-.primary:hover { box-shadow: 0 6px 20px color-mix(in srgb, var(--pink) 35%, transparent); }
+.primary {
+  background: linear-gradient(100deg, #ff5fa8 0%, #ff8a5b 55%, #ffc46b 100%); color: #1b1035; border: 0;
+  box-shadow: 0 6px 18px -6px rgb(255 95 168 / .55);
+}
+.primary:hover { box-shadow: 0 10px 26px -6px rgb(255 95 168 / .7); filter: saturate(1.15); }
 .secondary { background: var(--raised); color: var(--ink); border: 1px solid transparent; }
 .secondary:hover { border-color: var(--line); }
 .primary:active, .secondary:active, .route-chip button:active { transform: scale(.97); }
@@ -568,7 +576,8 @@ details[open] > :not(summary) { animation: open .3s var(--ease); }
   --line-colour: var(--line);
   position: relative; display: grid; gap: .35rem; height: 100%;
   padding: 1.1rem 1.15rem 1.05rem; color: var(--ink); text-decoration: none;
-  background: var(--surface); border: 1px solid var(--hair); border-radius: var(--r-lg);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--line-colour) 24%, var(--surface)), var(--surface) 62%);
+  border: 1px solid var(--hair); border-radius: var(--r-lg);
   box-shadow: var(--shadow); overflow: hidden;
   transition: transform .25s var(--ease), box-shadow .25s var(--ease);
 }
@@ -587,7 +596,9 @@ details[open] > :not(summary) { animation: open .3s var(--ease); }
 .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin: 1.2rem 0 0; }
 .fact { background: var(--surface); border: 1px solid var(--hair); border-radius: var(--r-md); padding: .85rem 1rem; box-shadow: var(--shadow); margin: 0; }
 .fact dt { color: var(--ink-soft); font-size: .84rem; }
-.fact dd { margin: .1rem 0 0; font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.fact dd { margin: .1rem 0 0; font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--pink); }
+.fact:nth-child(2) dd { color: var(--sun-ink); }
+.fact:nth-child(3) dd { color: var(--go); }
 /* A line drawn as a line: stations as stops on a coloured track, forking where the trains
    do. Each column's offset is known from --i and --gap, so the fork's elbow reaches back to
    the trunk with plain CSS. */
@@ -657,4 +668,163 @@ code { font-size: .9em; background: var(--raised); padding: .08rem .35rem; borde
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   @view-transition { navigation: none; }
+}
+
+
+/* ---- poster headers: a drawn scene behind the page title ---- */
+.hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  width: auto; margin: 1rem 1rem 0; padding: 0;
+  min-height: clamp(15rem, 40vh, 25rem);
+  display: flex; align-items: flex-end;
+  border-radius: 28px; color: #fff;
+  background: #1a1240;
+  box-shadow: 0 24px 50px -28px rgb(40 10 90 / .7);
+}
+.hero-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transform-origin: 50% 70%; }
+.hero::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(12 8 34 / 0) 25%, rgb(12 8 34 / .55) 62%, rgb(12 8 34 / .88));
+}
+.hero-text { width: min(46rem, 100% - 2.5rem); margin-inline: auto; padding: 4rem 0 1.6rem; }
+.hero h1, .top.hero h1 {
+  color: #fff; font-size: clamp(2.3rem, 1.2rem + 4.2vw, 4.4rem); line-height: .98; letter-spacing: -.035em;
+  text-shadow: 0 2px 24px rgb(0 0 0 / .35);
+}
+.hero .data-line, .hero .eyebrow { color: rgb(255 255 255 / .86) !important; }
+.hero .data-line strong { color: #fff; }
+.hero .data-line.offline { color: #ffb08a !important; }
+.hero .eyebrow .dot { box-shadow: 0 0 0 3px rgb(255 255 255 / .2); }
+@media (max-width: 63.99rem) {
+  .hero { margin: 0; border-radius: 0 0 28px 28px; min-height: clamp(14rem, 36svh, 20rem); }
+}
+
+/* ---- one station: its pictures as a slow slideshow behind its name ---- */
+.poster {
+  position: relative; isolation: isolate; overflow: hidden;
+  margin: 1rem 1rem 0; border-radius: 30px;
+  height: min(86svh, 54rem); min-height: 26rem;
+  display: flex; align-items: flex-end; color: #fff; background: #1a1240;
+  box-shadow: 0 30px 60px -30px rgb(40 10 90 / .8);
+}
+.slides { position: absolute; inset: 0; z-index: -2; transform-origin: 50% 80%; }
+.slide {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity 1.6s ease;
+}
+.slide.on { opacity: 1; animation: drift 9s ease-out both; }
+@keyframes drift { from { transform: scale(1.14) translate(1.5%, 1%); } to { transform: scale(1.03); } }
+.poster::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(12 8 34 / .35), rgb(12 8 34 / 0) 22%, rgb(12 8 34 / 0) 42%, rgb(12 8 34 / .7) 72%, rgb(12 8 34 / .94));
+}
+.poster-text { width: min(46rem, 100% - 2.5rem); margin-inline: auto; padding-bottom: 4.2rem; }
+.poster h1 {
+  margin: .3rem 0 .4rem; font-size: clamp(2.8rem, 1rem + 8vw, 6.6rem); line-height: .92; letter-spacing: -.04em;
+  text-wrap: balance; text-shadow: 0 4px 30px rgb(0 0 0 / .4);
+}
+.poster-code {
+  display: inline-block; margin: 0; padding: .2rem .7rem; border-radius: 8px;
+  background: var(--sun); color: #1b1035; font-weight: 700; letter-spacing: .12em; font-size: .95rem;
+}
+.poster-lines { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; }
+.line-chip {
+  display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .75rem; border-radius: 999px;
+  color: #fff; text-decoration: none; font-size: .9rem; font-weight: 700;
+  background: rgb(255 255 255 / .14); border: 1px solid rgb(255 255 255 / .22);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  transition: background-color .2s var(--ease);
+}
+.line-chip:hover { background: rgb(255 255 255 / .24); }
+.slide-controls { position: absolute; right: 1.1rem; bottom: 1.1rem; display: flex; align-items: center; gap: .7rem; }
+.slide-pause {
+  font: inherit; font-size: .82rem; font-weight: 700; color: #fff; cursor: pointer;
+  min-height: 2.75rem; padding: 0 .9rem; border-radius: 999px;
+  background: rgb(12 8 34 / .45); border: 1px solid rgb(255 255 255 / .25);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.slide-dots { display: flex; gap: .35rem; }
+.slide-dots i { width: .45rem; height: .45rem; border-radius: 999px; background: rgb(255 255 255 / .45); transition: width .4s var(--ease), background-color .4s; }
+.slide-dots i.on { width: 1.4rem; background: var(--sun); }
+@media (max-width: 63.99rem) {
+  .poster { margin: 0; border-radius: 0 0 30px 30px; height: 74svh; }
+  .poster-text { padding-bottom: 4.6rem; }
+  .slide-controls { left: 1rem; right: auto; }
+}
+
+/* ---- the station list: a poster for every station ---- */
+.search { margin: 1.5rem 0 1rem; max-width: 26rem; }
+input[type="search"] {
+  font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--hair);
+  border-radius: 999px; padding: .7rem 1.1rem; width: 100%; min-height: 3rem; box-shadow: var(--shadow);
+}
+input[type="search"]:focus-visible { outline: none; border-color: var(--focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus) 25%, transparent); }
+.station-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); }
+.station-tile {
+  position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end;
+  aspect-ratio: 4 / 3; padding: .9rem 1rem; border-radius: 20px; overflow: hidden;
+  color: #fff; text-decoration: none; background: #1a1240;
+  box-shadow: 0 14px 30px -18px rgb(40 10 90 / .7);
+  transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+}
+.station-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .7s var(--ease); }
+.station-tile::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(12 8 34 / 0) 30%, rgb(12 8 34 / .88)); }
+.station-tile:hover { transform: translateY(-3px); box-shadow: 0 20px 36px -18px rgb(255 95 168 / .55); }
+.station-tile:hover img { transform: scale(1.07); }
+.station-tile:active { transform: scale(.98); }
+.tile-name { font-weight: 700; font-size: 1.1rem; line-height: 1.15; letter-spacing: -.01em; text-shadow: 0 1px 10px rgb(0 0 0 / .5); }
+.tile-code { display: flex; align-items: center; gap: .4rem; margin-top: .2rem; font-size: .82rem; letter-spacing: .08em; color: rgb(255 255 255 / .85); }
+.station-tile .dot { box-shadow: none; }
+@media (max-width: 34rem) {
+  .station-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .station-tile { border-radius: 16px; padding: .7rem .75rem; }
+  .tile-name { font-size: .98rem; }
+}
+
+/* ---- next trains from a station ---- */
+#station-one .actions { margin-top: 1.1rem; }
+.departures {
+  list-style: none; margin: 0; padding: .25rem 0;
+  background: var(--surface); border: 1px solid var(--hair); border-radius: var(--r-lg); box-shadow: var(--shadow); overflow: hidden;
+}
+.departure { display: grid; grid-template-columns: 4.6rem 2rem 1fr; gap: .8rem; align-items: center; padding: .85rem 1rem; }
+.departure + .departure { border-top: 1px solid var(--hair); }
+.departure.empty { display: block; color: var(--ink-soft); }
+.d-time { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.1; }
+.d-time small { display: block; font-size: .76rem; font-weight: 400; color: var(--ink-soft); letter-spacing: 0; }
+.departure > * { grid-area: auto; }
+.departure .t-kind { margin: 0; align-self: center; }
+.d-toward strong { display: block; }
+.d-toward small { color: var(--ink-soft); }
+.departure:first-child .d-time { color: var(--pink); }
+
+/* Station names on a line page lead to the station. */
+.track a { color: inherit; text-decoration: none; }
+.track a:hover { color: var(--pink); text-decoration: underline; }
+
+/* ---- motion that follows the scroll (where the browser can tie animations to it) ----
+   Nothing here changes opacity, so text keeps its full contrast at every scroll position;
+   things move and scale into place as they come into view. */
+@property --lit { syntax: "<number>"; inherits: true; initial-value: 0; }  /* inherits: the dot is a pseudo-element */
+@supports (animation-timeline: view()) {
+  .hero-art, .slides {
+    animation: sink linear both; animation-timeline: scroll(root); animation-range: 0 70vh;
+  }
+  @keyframes sink { to { transform: scale(1.18) translateY(9%); } }
+  .hero-text, .poster-text {
+    animation: lift linear both; animation-timeline: scroll(root); animation-range: 0 60vh;
+  }
+  @keyframes lift { to { transform: translateY(-38%) scale(.96); } }
+
+  .trip, .answer .board, .train, .log-form, .line-card, .station-tile, .fact, .departure,
+  .chart, .table-wrap, .card, .branch, .verdict-board {
+    animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 90%;
+  }
+  @keyframes rise { from { transform: translateY(56px) scale(.96); } }
+  /* Line pages: each stop lights up as it rises past the lower third of the screen. */
+  .track li { animation: light linear both; animation-timeline: view(); animation-range: cover 12% cover 28%; }
+  @keyframes light { to { --lit: 1; } }
+  .track li::after { background: color-mix(in srgb, var(--rail) calc(var(--lit) * 100%), var(--surface)); }
+  .track li::before { background: color-mix(in srgb, var(--rail) calc(55% + var(--lit) * 45%), var(--bg)); }
 }

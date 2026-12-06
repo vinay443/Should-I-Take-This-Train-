@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stations · Should I take this train?</title>
+  <meta name="description" content="Every station the app knows: its lines and the next trains leaving it.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%234c52e6'/><stop offset='.4' stop-color='%23b03fd2'/><stop offset='.7' stop-color='%23ff5fa8'/><stop offset='1' stop-color='%23ff9a52'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='%2314122e'/><circle cx='16' cy='17' r='9' fill='url(%23g)'/><rect x='5' y='19' width='22' height='1.6' fill='%2314122e'/><rect x='5' y='22.4' width='22' height='1.6' fill='%2314122e'/></svg>">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#14122e">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body data-version="__VERSION__">
+  <a class="skip" href="#main">Skip to the content</a>
+  <!--rail-->
+
+  <!-- The list of stations (/stations). -->
+  <header class="top hero" id="list-hero">
+    <img class="hero-art" src="/art/hero/stations.svg" alt="" decoding="async">
+    <div class="hero-text">
+      <h1>Stations</h1>
+      <p class="data-line" id="list-summary" aria-live="polite">Loading the stations…</p>
+    </div>
+  </header>
+
+  <!-- One station (/stations/<code>): its pictures behind its name. -->
+  <header class="poster" id="poster" hidden>
+    <div class="slides" id="slides"></div>
+    <div class="poster-text">
+      <p class="poster-lines" id="poster-lines"></p>
+      <h1 id="station-name"></h1>
+      <p class="poster-code" id="station-code"></p>
+    </div>
+    <div class="slide-controls" id="slide-controls" hidden>
+      <button type="button" class="slide-pause" id="slide-pause" aria-pressed="false">Pause pictures</button>
+      <span class="slide-dots" id="slide-dots" aria-hidden="true"></span>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="message" id="message" role="status" hidden></p>
+
+    <section id="station-list" aria-label="All stations" hidden>
+      <label class="field search">
+        <span>Find a station</span>
+        <input id="station-filter" type="search" autocomplete="off" placeholder="Name or code">
+      </label>
+      <ul class="station-grid" id="station-grid"></ul>
+      <p class="hint" id="no-match" hidden>No station matches that.</p>
+    </section>
+
+    <section id="station-one" hidden>
+      <dl class="facts" id="station-facts"></dl>
+      <div class="actions">
+        <a class="primary cta" id="plan-from" href="/">Plan a trip from here</a>
+        <a class="secondary cta" href="/stations">All stations</a>
+      </div>
+      <h2 id="next-heading">Next trains from here</h2>
+      <p class="hint" id="next-note">From the timetable. Press "Check live first" on the Trip page for live running.</p>
+      <ol class="departures" id="departures" aria-labelledby="next-heading"></ol>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Station pictures are illustrations drawn by the app. To use your own photos, put them
+      in <code>data/photos/&lt;CODE&gt;/</code> on the PC (for example
+      <code>data/photos/DR/</code> for Dadar).</p>
+  </footer>
+
+  <script src="/static/stations.js" defer></script>
+</body>
+</html>

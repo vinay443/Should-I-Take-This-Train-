@@ -93,7 +93,9 @@ def test_pages_load_their_scripts_by_version(client):
 def test_the_worker_only_stores_the_apps_own_pages(client):
     source = client.get("/sw.js").text
     assert f"const PAGES = {json.dumps(list(web.SHELL_PAGES))};" in source
-    assert {"/", "/patterns", "/lines", "/lines/central", "/metro"} <= set(web.SHELL_PAGES)
+    assert {"/", "/patterns", "/lines", "/lines/central", "/stations", "/metro"} <= set(
+        web.SHELL_PAGES
+    )
     # Writes and answers always go to the app; the page keeps answers itself.
     assert '"/api/recommend"' not in source and '"/api/reports"' not in source
     assert 'request.method !== "GET"' in source
@@ -168,3 +170,13 @@ def test_every_page_has_a_skip_link_to_its_content(client):
         page = client.get(path).text
         target = re.search(r'<a class="skip" href="#([a-z-]+)"', page)
         assert target and f'id="{target.group(1)}"' in page, path
+
+
+def test_station_pages_and_pictures_work_offline(client):
+    source = client.get("/sw.js").text
+    assert 'url.pathname.startsWith("/stations/")' in source
+    assert 'url.pathname.startsWith("/api/stations/")' in source
+    assert 'url.pathname.startsWith("/art/station/")' in source
+    # The page headers are kept with the pages.
+    shell = web.shell_files("v1")
+    assert all(f"/art/hero/{key}.svg?v=v1" in shell for key in web.HERO_KEYS)

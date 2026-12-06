@@ -424,3 +424,41 @@ def test_line_and_metro_pages_are_served(client):
         page = client.get(path)
         assert page.status_code == 200 and '<nav class="rail"' in page.text, path
     assert "/static/lines.js" in client.get("/lines/harbour").text
+
+
+def test_a_station_has_data_pictures_and_a_page(client):
+    station = client.get("/api/stations/dr").json()
+    assert station["code"] == "DR" and station["departures"] and not station["photos"]
+    # Drawn pictures, the city first, fixed for this version.
+    assert [url.split("?")[0] for url in station["slides"]] == [
+        "/art/station/DR/1.svg",
+        "/art/station/DR/2.svg",
+        "/art/station/DR/0.svg",
+    ]
+    picture = client.get(station["slides"][2])
+    assert picture.status_code == 200 and picture.headers["content-type"] == "image/svg+xml"
+    assert "Dadar" in picture.text
+    assert client.get("/art/station/DR/3.svg").status_code == 404
+    assert client.get("/art/station/NOPE/0.svg").status_code == 404
+    assert client.get("/api/stations/NOPE").status_code == 404
+    page = client.get("/stations/DR")
+    assert page.status_code == 200 and "/static/stations.js?v=" in page.text
+    assert "__VERSION__" not in page.text
+    for key in ("trip", "stations", "patterns", "lines", "metro"):
+        assert client.get(f"/art/hero/{key}.svg").status_code == 200
+    assert client.get("/art/hero/nope.svg").status_code == 404
+
+
+def test_your_own_photos_replace_the_drawings(db):
+    folder = db.parent / "photos" / "DR"
+    folder.mkdir(parents=True)
+    (folder / "b.jpg").write_bytes(b"\xff\xd8 jpeg")
+    (folder / "a.webp").write_bytes(b"RIFF webp")
+    (folder / "notes.txt").write_text("not a photo")
+    (db.parent / "photos" / "secret.jpg").write_bytes(b"outside the station folder")
+    client = TestClient(create_app(db_path=db, model_dir=None, now=lambda: NOW))
+    station = client.get("/api/stations/DR").json()
+    assert station["photos"] and station["slides"] == ["/photos/DR/a.webp", "/photos/DR/b.jpg"]
+    assert client.get("/photos/DR/b.jpg").content == b"\xff\xd8 jpeg"
+    for bad in ("/photos/DR/notes.txt", "/photos/DR/..%2Fsecret.jpg", "/photos/DR/missing.jpg"):
+        assert client.get(bad).status_code == 404, bad

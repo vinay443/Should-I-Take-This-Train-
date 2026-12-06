@@ -53,6 +53,18 @@ async function cacheFirst(request) {
   return cached || fetch(request);
 }
 
+/** Station pictures: kept the first time they're seen, so a station opened once still has
+ * its pictures offline. They're fixed for a version (?v=), and a new version empties the
+ * cache with everything else. */
+async function keepOnSight(request) {
+  const cache = await caches.open(CACHE);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.ok) await cache.put(request, response.clone());
+  return response;
+}
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return; // collecting and logging always go to the app
@@ -61,11 +73,23 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     // The app's own pages are kept (whatever ?from=…&to= they were opened with). Any other
     // page (the API docs, raw JSON) is never stored; offline it falls back to the main page.
+    // Every station's page is the same file (its script reads the code from the address),
+    // so one copy, kept under "/stations/", opens any station offline.
+    if (url.pathname.startsWith("/stations/")) {
+      event.respondWith(networkFirst(request, "/stations/", true));
+      return;
+    }
     const page = PAGES.includes(url.pathname);
     event.respondWith(networkFirst(request, page ? url.pathname : "/", page));
-  } else if (LOOKUPS.includes(url.pathname) || url.pathname.startsWith("/api/lines/")) {
-    // One line's page data is kept per line, so a line page opened before works offline.
+  } else if (
+    LOOKUPS.includes(url.pathname) ||
+    url.pathname.startsWith("/api/lines/") ||
+    url.pathname.startsWith("/api/stations/")
+  ) {
+    // One line's or station's page data is kept per page, so one opened before works offline.
     event.respondWith(networkFirst(request, url.pathname, true));
+  } else if (url.pathname.startsWith("/art/station/") || url.pathname.startsWith("/photos/")) {
+    event.respondWith(keepOnSight(request));
   } else if (SHELL.includes(url.pathname + url.search)) {
     event.respondWith(cacheFirst(request));
   }

@@ -64,7 +64,8 @@ function fact(label, value) {
 
 function stop(station, junction) {
   return el("li", { class: junction ? "junction" : null },
-    el("span", { class: "stop-name", text: station.name }), el("small", { text: station.code }),
+    el("a", { class: "stop-name", href: `/stations/${encodeURIComponent(station.code)}`, text: station.name }),
+    el("small", { text: station.code }),
     junction ? el("span", { class: "fork-note", text: "Branches here" }) : null);
 }
 
