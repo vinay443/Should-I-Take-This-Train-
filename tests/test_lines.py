@@ -98,3 +98,26 @@ def test_fast_trains_skipping_stations_dont_draw_shortcuts(tmp_path):
                 )
         track = line_detail(con, "western")["track"]
         assert _codes(track) == list("ABCDE") and track["branches"] == []
+
+
+def test_trains_that_dont_join_up_fall_back_to_the_station_list(tmp_path):
+    """Only CSMT-end and far-end trains loaded: no single line to draw, so no track (the
+    page then lists the stations) rather than a track missing half of them."""
+    with init_db(tmp_path / "t.duckdb") as con:
+        for seq, code in enumerate("ABCDE", start=1):
+            con.execute("INSERT INTO stations VALUES (?, ?, 'western', ?)", [code, code, seq])
+            con.execute("INSERT INTO station_lines VALUES (?, 'western', ?)", [code, seq])
+        for train, stops in (("t1", "AB"), ("t2", "CDE")):
+            con.execute(
+                "INSERT INTO trains (train_id, label, train_type, line, direction) "
+                "VALUES (?, ?, 'slow', 'western', 'down')",
+                [train, train],
+            )
+            for i, code in enumerate(stops):
+                con.execute(
+                    "INSERT INTO scheduled_stops (train_id, station_code, stop_seq) "
+                    "VALUES (?, ?, ?)",
+                    [train, code, i],
+                )
+        detail = line_detail(con, "western")
+        assert detail["track"] is None and len(detail["station_list"]) == 5

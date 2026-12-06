@@ -38,6 +38,14 @@ by a curved elbow. The rail draws itself in once when the page opens.
   Goregaon with every station drawn once; a fast train skipping stations draws no
   shortcut. Lint, format, all tests, the offline and accessibility browser checks pass, and
   an axe run on the Harbour page (phone and desktop, light and dark) finds nothing.
+- A cold review checked the shape on a simulated full Central timetable (922 trains, both
+  directions: trunk to Kalyan, then Kasara and Karjat-Khopoli, in 17 ms) and found one real
+  bug, fixed with a test that fails on the old code: if the loaded trains don't join up
+  (say only CSMT-Thane and Kalyan-Kasara trains), the drawing silently dropped one part;
+  now the page falls back to the plain station list. Also fixed: the draw-in no longer
+  leaves a clip that shaved the junction ring, a branch that forks again is titled with
+  all its ends, nested branch headings step down a level, and long names wrap in narrow
+  branch columns.
 
 ## 2026-12-06 (later)
 

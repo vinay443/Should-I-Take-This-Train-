@@ -71,7 +71,7 @@ function stop(station, junction) {
 let branchIds = 0;
 
 /** A segment of the line (its stations, then its branches) as a list of nodes. */
-function drawSegment(segment, first) {
+function drawSegment(segment, first, depth) {
   const { stations, branches } = segment;
   const forks = branches.length > 1;
   const from = stations[0].name;
@@ -83,26 +83,29 @@ function drawSegment(segment, first) {
   if (!branches.length) return [list];
   // A segment never ends in a single branch (it would have run straight on), but if one
   // did, draw it straight on.
-  if (!forks) return [list, ...drawSegment(branches[0], false)];
+  if (!forks) return [list, ...drawSegment(branches[0], false, depth)];
   const columns = el("div", { class: "branches" });
   columns.style.setProperty("--n", branches.length);
   branches.forEach((branch, i) => {
     const id = `branch-${++branchIds}`;
-    const end = finalStation(branch);
+    const ends = finalStations(branch);
+    const end = ends.length > 1 ? `${ends.slice(0, -1).join(", ")} and ${ends[ends.length - 1]}` : ends[0];
     const count = countStations(branch);
     const part = el("section", { class: "branch", "aria-labelledby": id },
-      el("h3", { class: "branch-to", id },
+      el(`h${Math.min(3 + depth, 6)}`, { class: "branch-to", id },
         `Towards ${end}`, el("small", { text: count === 1 ? "1 station" : `${count} stations` })),
-      ...drawSegment(branch, false));
+      ...drawSegment(branch, false, depth + 1));
     part.style.setProperty("--i", i);
     columns.append(part);
   });
   return [list, columns];
 }
 
-/** Where a branch ends: its last station, or (if it forks again) its first branch's end. */
-function finalStation(segment) {
-  return segment.branches.length ? finalStation(segment.branches[0]) : segment.stations[segment.stations.length - 1].name;
+/** Where a branch ends: its last station, or (if it forks again) every end beyond the fork. */
+function finalStations(segment) {
+  return segment.branches.length
+    ? segment.branches.flatMap(finalStations)
+    : [segment.stations[segment.stations.length - 1].name];
 }
 
 function countStations(segment) {
@@ -141,7 +144,7 @@ async function showOne(key) {
     // Drawn as the trains run it (trunk, then a fork for each branch); a plain list of the
     // stations if the shape isn't known.
     const track = line.track || { stations: line.station_list, branches: [] };
-    route.replaceChildren(...drawSegment(track, true));
+    route.replaceChildren(...drawSegment(track, true, 0));
     route.hidden = false;
     $("stations-heading").hidden = false;
   }

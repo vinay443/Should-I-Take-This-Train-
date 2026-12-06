@@ -93,7 +93,7 @@ def line_track(con: duckdb.DuckDBPyConnection, key: str) -> dict | None:
 
     `{"stations": [{code, name}, ...], "branches": [<same shape>, ...]}`: a segment's
     stations in order, then the segments that leave from its last station. None when no
-    trains of the line are loaded.
+    trains of the line are loaded, or when they don't join up into one line.
 
     Worked out from the trains' stops: two stations are neighbours if some train calls at
     one straight after the other. A fast train that skips stations links stations further
@@ -141,6 +141,8 @@ def line_track(con: duckdb.DuckDBPyConnection, key: str) -> dict | None:
             adjacent[a].discard(b)
             adjacent[b].discard(a)
 
+    if not adjacent:
+        return None
     root = min(adjacent, key=lambda code: (place(code), code))
     visited = {root}
 
@@ -161,4 +163,7 @@ def line_track(con: duckdb.DuckDBPyConnection, key: str) -> dict | None:
                 }
             codes.append(onward[0])
 
-    return segment(root)
+    track = segment(root)
+    # Trains that don't join up (only part of a line loaded) can't be drawn as one line:
+    # None, so the page falls back to the plain station list rather than drop stations.
+    return track if visited == set(adjacent) else None
