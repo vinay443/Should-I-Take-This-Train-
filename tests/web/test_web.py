@@ -462,3 +462,40 @@ def test_your_own_photos_replace_the_drawings(db):
     assert client.get("/photos/DR/b.jpg").content == b"\xff\xd8 jpeg"
     for bad in ("/photos/DR/notes.txt", "/photos/DR/..%2Fsecret.jpg", "/photos/DR/missing.jpg"):
         assert client.get(bad).status_code == 404, bad
+
+
+def test_photo_addresses_cant_reach_outside_the_station_folders(db):
+    """No climbing out with "..", no other folder by name, no links: only a known station's
+    own folder under data/photos."""
+    photos = db.parent / "photos"
+    (photos / "DR").mkdir(parents=True)
+    (db.parent / "leak.png").write_bytes(b"outside")
+    (photos / "leak.png").write_bytes(b"in photos but not a station folder")
+    elsewhere = db.parent / "elsewhere"
+    elsewhere.mkdir()
+    (elsewhere / "x.jpg").write_bytes(b"another folder")
+    try:
+        (photos / "DR" / "link.jpg").symlink_to(elsewhere / "x.jpg")
+    except OSError:  # Windows without the right to make links: nothing to test there
+        pass
+    (photos / "NOTASTN").mkdir()
+    (photos / "NOTASTN" / "y.jpg").write_bytes(b"no such station")
+    client = TestClient(create_app(db_path=db, model_dir=None, now=lambda: NOW))
+    for bad in (
+        "/photos/%2e%2e/leak.png",
+        "/photos/%2E%2E/leak.png",
+        "/photos/..%5C..%5Celsewhere/x.jpg",
+        f"/photos/{str(elsewhere).replace('/', '%2F')}/x.jpg",
+        "/photos/C:%5CUsers/x.jpg",
+        "/photos/DR/link.jpg",
+        "/photos/NOTASTN/y.jpg",
+    ):
+        response = client.get(bad)
+        assert response.status_code == 404, bad
+    assert not client.get("/api/stations/DR").json()["photos"]
+
+
+def test_station_data_says_when_it_is_from(client):
+    station = client.get("/api/stations/DR").json()
+    assert station["as_of"] == NOW.strftime("%Y-%m-%d %H:%M")
+    assert len(station["drawn"]) == 3

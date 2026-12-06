@@ -49,7 +49,8 @@ async function showList() {
   $("station-grid").replaceChildren(...unique.map((station) =>
     el("li", { "data-find": `${station.name} ${station.code}`.toLowerCase() },
       el("a", { class: "station-tile", href: `/stations/${encodeURIComponent(station.code)}`, colour: colour[station.line] || null },
-        el("img", { src: `/art/station/${encodeURIComponent(station.code)}/0.svg?v=${version}`, alt: "", loading: "lazy", decoding: "async" }),
+        // The city scene: no station board for the name to sit on.
+        el("img", { src: `/art/station/${encodeURIComponent(station.code)}/1.svg?v=${version}`, alt: "", loading: "lazy", decoding: "async" }),
         el("span", { class: "tile-name", text: station.name }),
         el("span", { class: "tile-code" }, el("span", { class: "dot", "aria-hidden": "true" }), station.code)))));
   $("station-list").hidden = false;
@@ -68,10 +69,14 @@ async function showList() {
 
 // ---- one station ----
 
-function slideshow(urls, name) {
+function slideshow(urls, drawn, name) {
   const holder = $("slides");
-  const slides = urls.map((url, i) =>
-    el("img", { src: url, alt: i === 0 ? `Picture of ${name}` : "", class: i === 0 ? "slide on" : "slide", decoding: "async", loading: i === 0 ? "eager" : "lazy" }));
+  const slides = urls.map((url, i) => {
+    const img = el("img", { src: url, alt: i === 0 ? `Picture of ${name}` : "", class: i === 0 ? "slide on" : "slide", decoding: "async", loading: i === 0 ? "eager" : "lazy" });
+    // A photo that won't load (empty or broken file) gives way to a drawing.
+    img.addEventListener("error", () => { if (!drawn.includes(img.getAttribute("src"))) img.src = drawn[i % drawn.length]; }, { once: true });
+    return img;
+  });
   holder.replaceChildren(...slides);
   if (slides.length < 2) return;
 
@@ -111,7 +116,7 @@ async function showStation(code) {
   $("poster-lines").replaceChildren(...station.lines.map((line) =>
     el("a", { class: "line-chip", href: `/lines/${line.key}`, colour: line.colour },
       el("span", { class: "dot", "aria-hidden": "true" }), line.name)));
-  slideshow(station.slides, station.name);
+  slideshow(station.slides, station.drawn || [], station.name);
 
   const [first, last] = station.first_last || ["–", "–"];
   $("station-facts").replaceChildren(
@@ -125,16 +130,29 @@ async function showStation(code) {
     list.replaceChildren(...station.departures.map((d) =>
       el("li", { class: "departure" },
         el("span", { class: "d-time" }, d.time, d.day === "tomorrow" ? el("small", { text: "tomorrow" }) : null),
-        el("span", { class: d.type === "fast" ? "t-kind fast" : "t-kind", "aria-label": d.type, text: d.type === "fast" ? "F" : "S" }),
+        el("span", { class: d.type === "fast" ? "t-kind fast" : "t-kind" },
+          el("span", { "aria-hidden": "true", text: d.type === "fast" ? "F" : "S" }),
+          el("span", { class: "sr-only", text: d.type })),
         el("span", { class: "d-toward" }, el("strong", { text: d.toward }),
           // The train's name, when it says more than where it's going.
           d.train !== d.toward ? el("small", { text: d.train }) : null))));
   } else {
     list.replaceChildren(el("li", { class: "departure empty", text: "No trains leave from here in the loaded timetable." }));
   }
-  $("next-note").textContent = offline
-    ? "Not live: the app on your PC can't be reached, so this is the copy kept on this device."
-    : $("next-note").textContent;
+  if (offline) {
+    // A kept copy can be old: say when it's from, and leave out trains that have gone.
+    const [day, time] = station.as_of.split(" ");
+    $("next-note").textContent = `Not live: the app on your PC can't be reached, so this is the copy kept on this device from ${time} on ${day}.`;
+    const now = new Date();
+    const today = now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+    const clock = now.toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" });
+    if (day === today) {
+      for (const item of [...list.children]) {
+        const shown = item.querySelector(".d-time");
+        if (shown && !shown.querySelector("small") && shown.firstChild.textContent < clock) item.remove();
+      }
+    }
+  }
   $("station-one").hidden = false;
 }
 

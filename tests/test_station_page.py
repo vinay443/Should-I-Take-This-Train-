@@ -40,13 +40,20 @@ def test_departures_are_the_next_trains_leaving_in_order(tmp_path):
 def test_after_the_last_train_the_list_runs_on_into_tomorrow(tmp_path):
     with _db(tmp_path) as con:
         late = station_detail(con, "VDLR", datetime(2026, 9, 28, 23, 59), limit=20)
-        # Tonight's trains after midnight first, then tomorrow morning's.
-        days = [d["day"] for d in late["departures"]]
-        assert days[0] == "today" and days[-1] == "tomorrow"
-        assert days == sorted(days, key=["today", "tomorrow"].index)
-        assert all(d["time"] < "03:00" for d in late["departures"] if d["day"] == "today")
-        tomorrow = [d["time"] for d in late["departures"] if d["day"] == "tomorrow"]
-        assert tomorrow == sorted(tomorrow) and tomorrow[0] >= "03:00"
+        # By the calendar, every train after 23:59 is tomorrow: tonight's after-midnight
+        # trains first, then the morning's, in time order.
+        assert {d["day"] for d in late["departures"]} == {"tomorrow"}
+        first = late["departures"][0]["time"]
+        assert first < "03:00"
+
+
+def test_just_after_midnight_the_night_trains_still_come_first(tmp_path):
+    """At 00:05 the 00:2x trains are next, not tomorrow morning's first trains."""
+    with _db(tmp_path) as con:
+        night = station_detail(con, "VDLR", datetime(2026, 9, 29, 0, 5), limit=3)
+        times = [d["time"] for d in night["departures"]]
+        assert times and all("00:05" <= t < "03:00" for t in times) and times == sorted(times)
+        assert {d["day"] for d in night["departures"]} == {"today"}
 
 
 def test_trains_after_midnight_count_as_the_end_of_the_day(tmp_path):

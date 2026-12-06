@@ -51,6 +51,18 @@ yet), and Mobond's permission.
   marked not live), patterns check, accessibility check now also covering the station list
   and a station page: no violations; screenshots at 390 and 1280 px, light and dark, and at
   several scroll positions.
+- A cold review found two real bugs and some smaller ones, all fixed with tests that fail
+  on the old code. **Photos:** a crafted address (`/photos/%2e%2e/...`, or a Windows path
+  in the station part) could read image files outside `data/photos`; now only a known
+  station's own folder inside `data/photos` is ever read, and links are ignored.
+  **Next trains after midnight:** at 00:05 the list skipped the 00:13-00:40 trains and
+  checked the wrong day's running days; departures are now worked out per service day as
+  real times. Also: a quote in a station name can't break out of a picture's label; list
+  tiles use the city scene so names never sit on the yellow board, and the poster's
+  shading starts higher; screen readers hear "fast"/"slow"; a station never opened before
+  still opens offline; a kept copy says when it's from and drops trains that have gone; a
+  photo that won't load gives way to a drawing; with reduced motion the line tracks keep
+  their full colour.
 
 ## 2026-12-06 (evening)
 

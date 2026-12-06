@@ -104,7 +104,8 @@ def _head(sky: Sky, label: str) -> list[str]:
     )
     return [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" '
-        f'preserveAspectRatio="xMidYMid slice" role="img" aria-label="{escape(label)}">',
+        f'preserveAspectRatio="xMidYMid slice" role="img" '
+        f'aria-label="{escape(label, {chr(34): "&quot;"})}">',
         "<defs>",
         f'<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">{stops}</linearGradient>',
         f'<radialGradient id="glow"><stop offset="0" stop-color="{sky.sun}" stop-opacity=".75"/>'
@@ -349,7 +350,8 @@ def _tracks_scene(name: str, code: str, sky: Sky, rng: random.Random) -> list[st
         f'<circle cx="{tx + tw / 2:.0f}" cy="{ty + th * 0.48:.0f}" r="{tw * 0.06:.0f}" '
         'fill="#fff8d6"/>'
     )
-    out.append(_board(name, code, 300 if vx > W / 2 else W - 300, 640))
+    # The board up on its post, clear of the page title that sits along the bottom.
+    out.append(_board(name, code, 300 if vx > W / 2 else W - 300, 170))
     return out
 
 

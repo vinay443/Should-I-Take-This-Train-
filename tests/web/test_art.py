@@ -19,6 +19,8 @@ def test_each_station_gets_three_valid_scenes_that_never_change():
 def test_names_are_escaped_and_long_ones_wrap_onto_two_lines():
     svg = art.station_scene("XX", "Bandra & <Khar> Road", 0)
     ET.fromstring(svg)  # still valid XML
+    quoted = ET.fromstring(art.station_scene("XX", 'A" onload="alert(1)', 0))
+    assert quoted.get("onload") is None and quoted.get("aria-label").startswith('A" onload')
     assert "Bandra &amp; &lt;Khar&gt; Road" in svg
     long = art.station_scene("CSMT", "Chhatrapati Shivaji Maharaj Terminus", 0)
     texts = [t.text for t in ET.fromstring(long).iter("{http://www.w3.org/2000/svg}text")]

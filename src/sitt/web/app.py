@@ -28,6 +28,7 @@ import functools
 import hashlib
 import json
 import logging
+import re
 import threading
 from collections.abc import Iterator
 from dataclasses import replace
@@ -282,13 +283,30 @@ def create_app(
     photos = batches / "photos"
 
     def photos_for(code: str) -> list[str]:
-        """Photos you put in data/photos/<CODE>/ (jpg, png, webp, avif), sorted by name."""
-        folder = photos / code
-        if not folder.is_dir():
+        """Photos you put in data/photos/<CODE>/ (jpg, png, webp, avif), sorted by name.
+
+        `code` must be a station code from the database (letters and digits only), and the
+        folder must really be inside data/photos: an address can never point anywhere else
+        on the PC (no "..", no "C:\\...", no links)."""
+        if not STATION_CODE.fullmatch(code):
+            return []
+        root = photos.resolve()
+        folder = (photos / code).resolve()
+        if folder.parent != root or not folder.is_dir():
             return []
         return sorted(
-            f.name for f in folder.iterdir() if f.is_file() and f.suffix.lower() in PHOTO_TYPES
+            f.name
+            for f in folder.iterdir()
+            if f.is_file() and not f.is_symlink() and f.suffix.lower() in PHOTO_TYPES
         )
+
+    def station_code(code: str) -> str | None:
+        """The station's code as the database has it, or None if there's no such station."""
+        with read() as con:
+            row = con.execute(
+                "SELECT code FROM stations WHERE upper(code) = upper(?)", [code]
+            ).fetchone()
+        return row[0] if row else None
 
     @app.get("/api/stations/{code}")
     def station_data(code: str) -> dict:
@@ -297,20 +315,20 @@ def create_app(
         if detail is None:
             raise HTTPException(404, f"No station with the code {code!r}.")
         own = photos_for(detail["code"])
+        # The city first: the platform scene's board would repeat the name in the title.
+        drawn = [f"/art/station/{detail['code']}/{n}.svg?v={version}" for n in (1, 2, 0)]
         detail["photos"] = bool(own)
-        detail["slides"] = (
-            [f"/photos/{detail['code']}/{name}" for name in own]
-            if own
-            # The city first: the platform scene's board would repeat the name in the title.
-            else [f"/art/station/{detail['code']}/{n}.svg?v={version}" for n in (1, 2, 0)]
-        )
+        detail["slides"] = [f"/photos/{detail['code']}/{name}" for name in own] or drawn
+        detail["drawn"] = drawn  # shown in place of a photo that won't load
         return detail
 
     @app.get("/photos/{code}/{name}", include_in_schema=False)
     def station_photo(code: str, name: str) -> FileResponse:
-        if name not in photos_for(code):  # only files actually in that station's folder
+        known = station_code(code) if STATION_CODE.fullmatch(code) else None
+        # Only files actually in a known station's own folder.
+        if known is None or name not in photos_for(known):
             raise HTTPException(404, "No such photo.")
-        return FileResponse(photos / code / name, headers={"Cache-Control": "max-age=86400"})
+        return FileResponse(photos / known / name, headers={"Cache-Control": "max-age=86400"})
 
     @app.get("/art/station/{code}/{scene}.svg", include_in_schema=False)
     def station_art(code: str, scene: int) -> Response:
@@ -569,6 +587,7 @@ PAGE_FILES = {
     "/stations": "stations.html",
     "/metro": "metro.html",
 }
+STATION_CODE = re.compile(r"[A-Za-z0-9]{1,8}")
 PHOTO_TYPES = {".jpg", ".jpeg", ".png", ".webp", ".avif"}
 HERO_KEYS = ("trip", "stations", "patterns", "lines", "metro")  # a header picture per page
 # Pictures are drawn from code and fixed for a version: browsers may keep them a day.

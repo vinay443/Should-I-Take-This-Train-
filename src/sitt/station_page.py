@@ -10,6 +10,8 @@ import duckdb
 from sitt.holidays import is_sunday_schedule
 from sitt.lines import BY_KEY
 
+NIGHT_ENDS = 3  # trains before 03:00 run as the end of the previous day
+
 
 def _weekday(day: date) -> int:
     """Index into a Monday-to-Sunday running-days mask; holidays run the Sunday timetable."""
@@ -61,35 +63,36 @@ def station_detail(
         [code],
     ).fetchall()
 
-    # A train at 00:10 is the last of the night, not the first of the morning.
-    rows.sort(key=lambda r: (r[0].hour < 3, r[0], r[2]))
-    today = now.date()
-    running_today = [r for r in rows if r[1][_weekday(today)] == "Y"]
-    departures = []
-    for day, label in ((today, "today"), (today + timedelta(days=1), "tomorrow")):
-        weekday = _weekday(day)
+    # A train at 00:10 is the last of the night, not the first of the morning: it belongs
+    # to the evening before's timetable (running days included).
+    rows.sort(key=lambda r: (r[0].hour < NIGHT_ENDS, r[0], r[2]))
+    now = now.replace(tzinfo=None)
+    service_today = now.date() - timedelta(days=1 if now.hour < NIGHT_ENDS else 0)
+    running_today = [r for r in rows if r[1][_weekday(service_today)] == "Y"]
+    upcoming = []
+    for service_day in (service_today, service_today + timedelta(days=1)):
+        weekday = _weekday(service_day)
         for leaves, days, train, kind, line, toward in rows:
-            after_midnight = leaves.hour < 3
             if days[weekday] != "Y":
                 continue
-            if label == "today" and leaves < now.time() and not (after_midnight and now.hour >= 3):
-                continue
-            if label == "tomorrow" and after_midnight:
-                continue  # tomorrow's late-night trains are a day away
-            departures.append(
-                {
-                    "time": leaves.strftime("%H:%M"),
-                    "day": label,
-                    "train": train,
-                    "type": kind,
-                    "line": line,
-                    "toward": toward,
-                }
-            )
-            if len(departures) == limit:
-                break
-        if len(departures) == limit:
-            break
+            when = datetime.combine(service_day, leaves)
+            if leaves.hour < NIGHT_ENDS:
+                when += timedelta(days=1)
+            if when >= now:
+                upcoming.append((when, train, kind, line, toward))
+    upcoming.sort()
+    departures = [
+        {
+            "time": when.strftime("%H:%M"),
+            # By the calendar: a train at 00:10 seen at 23:50 is tomorrow.
+            "day": "today" if when.date() == now.date() else "tomorrow",
+            "train": train,
+            "type": kind,
+            "line": line,
+            "toward": toward,
+        }
+        for when, train, kind, line, toward in upcoming[:limit]
+    ]
     first_last = (
         (running_today[0][0].strftime("%H:%M"), running_today[-1][0].strftime("%H:%M"))
         if running_today
@@ -102,4 +105,5 @@ def station_detail(
         "trains_today": len(running_today),
         "first_last": first_last,
         "departures": departures,
+        "as_of": now.strftime("%Y-%m-%d %H:%M"),
     }

@@ -76,7 +76,12 @@ self.addEventListener("fetch", (event) => {
     // Every station's page is the same file (its script reads the code from the address),
     // so one copy, kept under "/stations/", opens any station offline.
     if (url.pathname.startsWith("/stations/")) {
-      event.respondWith(networkFirst(request, "/stations/", true));
+      // Never opened one yet? The station list is the same file, so it opens it too.
+      event.respondWith(networkFirst(request, "/stations/", true).catch(async () => {
+        const kept = await (await caches.open(CACHE)).match("/stations");
+        if (!kept) throw new TypeError("offline");
+        return kept;
+      }));
       return;
     }
     const page = PAGES.includes(url.pathname);
