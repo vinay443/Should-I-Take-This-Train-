@@ -403,3 +403,24 @@ def test_a_journey_with_one_change_is_given_as_data(client, db, tmp_path):
     assert (
         client.get("/api/recommend", params={"from": "KYN", "to": "CSMT"}).json()["change"] is None
     )
+
+
+def test_lines_api_lists_every_line_and_what_is_loaded(client):
+    lines = client.get("/api/lines").json()
+    keys = [line["key"] for line in lines]
+    assert keys[:2] == ["central", "western"] and "transharbour" in keys
+    central = next(line for line in lines if line["key"] == "central")
+    assert central["loaded"] and central["trains"] > 0 and central["colour"].startswith("#")
+    assert not next(line for line in lines if line["key"] == "western")["loaded"]
+
+    detail = client.get("/api/lines/central").json()
+    assert detail["station_list"] and detail["trains"] == central["trains"]
+    missing = client.get("/api/lines/hyperloop")
+    assert missing.status_code == 404 and "hyperloop" in missing.json()["error"]
+
+
+def test_line_and_metro_pages_are_served(client):
+    for path in ("/lines", "/lines/central", "/lines/western", "/metro"):
+        page = client.get(path)
+        assert page.status_code == 200 and '<nav class="rail"' in page.text, path
+    assert "/static/lines.js" in client.get("/lines/harbour").text

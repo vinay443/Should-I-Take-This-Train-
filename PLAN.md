@@ -395,6 +395,13 @@ A Harbour train at CSMT or Kurla no longer counts as the main line's state (a kn
 Web API, bot, command line and the recommender swept with odd inputs and invariant checks;
 two small bugs found and fixed (PROGRESS.md).
 
+## A proper app look (2026-12-06, asked for)
+
+### 60. Redesign: app shell, Local railways, Metro tab — [x]
+New look across the web app (dusk palette, light CSS-only motion), a sidebar / phone tab
+bar on every page, Local railways pages for every Mumbai line, Metro placeholder
+(PROGRESS.md, docs/web.md).
+
 ### On the user's PC, only if a working shell is available
 `mcp__remote-devices__device_bash` was blocked by a Windows update on 2026-10-12/13. If it
 works in a later session: `git pull`, `uv sync`, start `uv run sitt-web --no-browser` in the

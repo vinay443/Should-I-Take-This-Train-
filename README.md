@@ -153,7 +153,10 @@ uv run sitt-web
 
 Opens <http://127.0.0.1:8000>: trip picker, the recommended train on an indicator-style
 board, the next trains with predicted delay and crowding, "Check live first", crowd logging
-and saved routes. It works offline and runs until you press Ctrl+C. Details and the JSON API:
+and saved routes, plus Delay patterns, **Local railways** (every Mumbai suburban line and
+whether its timetable is loaded) and a Metro tab that is a placeholder for now. A sidebar on
+wide screens, a tab bar on phones, light and dark. It works offline and runs until you press
+Ctrl+C. Details and the JSON API:
 [`docs/web.md`](docs/web.md).
 
 ## Ask from the command line

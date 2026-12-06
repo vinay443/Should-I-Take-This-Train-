@@ -4,7 +4,7 @@ Newest first. Say "continue from PROGRESS.md" to pick up where this stops.
 
 ## Where this stopped (2026-12-06): finished, v1.0 (plus one bug-fix pass)
 
-**The project is wrapped up as v1.0**, with one bug-fix pass since (item 59, 6 December). Everything is merged and nothing is open. A
+**The project is wrapped up as v1.0**, with one bug-fix pass (item 59) and a redesign of the web app (item 60, Local railways and a Metro tab) since, both 6 December. Everything is merged and nothing is open. A
 final check on 3 December 2026: lint and format clean, all 805 tests pass, the three
 browser checks (`check_web_offline.py`, `check_web_patterns.py`, `check_web_a11y.py` with
 axe) pass with no accessibility violations, and CI is green on Linux and Windows.
@@ -17,6 +17,33 @@ more readings (Check live first; the weekday/weekend split, the baseline decisio
 runs and a real delay model at 28 days follow by themselves), the Harbour UP PDF (item
 26b), the 2027 holidays once Maharashtra publishes them (item 5; checked 3 December: not
 yet), and Mobond's permission.
+
+## 2026-12-06 (later)
+
+### Item 60: the web app redesigned to look like an app (asked for)
+- **New look, "Bombay dusk":** night indigo with one sunset gradient (cobalt, magenta, pink,
+  orange) on the departure board's top edge, the brand mark and the current tab; a light
+  "daybreak" version follows the system setting. Inspired by the GTA VI site's neon-dusk
+  colours, nothing copied: no logos, fonts or artwork. Grouped inset train list, pill
+  buttons, segmented toggles, glass tab bar on phones.
+- **Light motion, CSS only:** page cross-fades and a gliding current-tab pill (view
+  transitions), board rows flipping in once per answer, a sheen on the board while loading,
+  details sliding open. Transform and opacity only; nothing runs with "reduce motion".
+- **Navigation on every page**, written in by the server (`src/sitt/web/shell.py`): sidebar
+  on wide screens (Trip, Patterns, Metro, then Local railways), bottom tab bar on phones
+  (Trip, Patterns, Lines, Metro).
+- **Local railways:** `/lines` lists all six suburban lines (Central, Western, Harbour,
+  Trans-Harbour, Port, Vasai Road-Diva) with whether each has a timetable loaded;
+  `/lines/<key>` shows a line's train counts and stations on a coloured track, or how to
+  load it. Backed by `/api/lines` and `/api/lines/{key}` (`src/sitt/lines.py`).
+- **Metro tab:** a placeholder page.
+- All new pages are kept by the service worker for offline use. Every element the scripts
+  and browser checks rely on is unchanged.
+- Checked: lint and format clean, all tests pass (new: `tests/test_lines.py`, line API and
+  page tests, navigation on every page); `check_web_offline.py` and `check_web_patterns.py`
+  pass; `check_web_a11y.py` now also audits the line pages and Metro, with no serious or
+  critical violations in light and dark, phone and desktop; screenshots looked over at
+  390px and 1280px.
 
 ## 2026-12-06
 

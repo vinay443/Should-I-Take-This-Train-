@@ -85,14 +85,15 @@ def test_pages_load_their_scripts_by_version(client):
     assert f'src="/static/patterns.js?v={version}"' in client.get("/patterns").text
     # Every versioned file a page links is one the worker keeps under that same URL.
     shell = set(web.shell_files(version))
-    for name in ("/", "/patterns"):
+    for name in web.SHELL_PAGES:
         for url in re.findall(r'(?:src|href)="(/static/[^"]+\?v=[^"]+)"', client.get(name).text):
             assert url in shell, url
 
 
 def test_the_worker_only_stores_the_apps_own_pages(client):
     source = client.get("/sw.js").text
-    assert 'const PAGES = ["/", "/patterns"];' in source
+    assert f"const PAGES = {json.dumps(list(web.SHELL_PAGES))};" in source
+    assert {"/", "/patterns", "/lines", "/lines/central", "/metro"} <= set(web.SHELL_PAGES)
     # Writes and answers always go to the app; the page keeps answers itself.
     assert '"/api/recommend"' not in source and '"/api/reports"' not in source
     assert 'request.method !== "GET"' in source
@@ -123,3 +124,22 @@ def test_the_page_falls_back_to_saved_answers():
     assert "Not live." in script and "render(saved.answer, saved.saved_at)" in script
     # The worker registers only where browsers allow it.
     assert "window.isSecureContext" in script
+
+
+def test_every_page_carries_the_navigation_with_itself_marked(client):
+    for path in web.SHELL_PAGES:
+        page = client.get(path)
+        assert page.status_code == 200, path
+        assert "<!--rail-->" not in page.text and '<nav class="rail"' in page.text
+        # Exactly the link to this page is marked current (on /lines, the tab and the
+        # "Local railways" heading both lead there).
+        current = re.findall(r'<a [^>]*href="([^"]+)"[^>]*aria-current="page"', page.text)
+        assert current and set(current) == {path}, (path, current)
+    # Every Mumbai line is listed in the sidebar, each linking to its own page.
+    page = client.get("/").text
+    for key in ("central", "western", "harbour", "transharbour", "port", "vasai_diva"):
+        assert f'href="/lines/{key}"' in page
+
+
+def test_an_unknown_line_page_is_not_found(client):
+    assert client.get("/lines/hyperloop").status_code == 404

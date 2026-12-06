@@ -11,7 +11,7 @@ const PAGES = __PAGES__;
 const SHELL = __SHELL__;
 const CACHE = `sitt-shell-${VERSION}`;
 // Small, slowly changing lookups the page needs to start: network first, cached copy if not.
-const LOOKUPS = ["/api/stations", "/api/status"];
+const LOOKUPS = ["/api/stations", "/api/status", "/api/lines"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
