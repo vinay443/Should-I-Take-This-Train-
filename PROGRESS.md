@@ -45,6 +45,18 @@ yet), and Mobond's permission.
   names; web tests for time-of-day order, credits, the station list's photo, the button and
   its errors); offline, patterns and accessibility browser checks pass. Real Commons results
   couldn't be tried from here: the first run on the PC is the real test.
+- A cold review checked the Commons requests against the MediaWiki source and found real
+  problems, all fixed with tests: asking for thumbnails while listing a category hid every
+  file past the 50th (Commons renders 50 per request), so listing now skips thumbnails and
+  only the two chosen photos are rendered; Commons errors and "too many requests" are
+  handled (one wait, then a 1 s pause between stations); a failed download now changes
+  nothing (new photos and credits swap in together, old photos not in the new set are
+  removed, no half-written files), so a photo never shows under the wrong credit; search
+  results must name the station; the camera time is read from Commons's date template;
+  the credit links the licence, uses the author's own attribution text when given, keeps
+  words apart, and wraps to two lines on a phone instead of being cut off; the station
+  list uses a light 640 px tile.jpg with its credit; the button's errors say whether
+  Commons or saving failed; two searches for one station can't collide.
 
 
 ### Merged with a red Linux check (fixed right after)

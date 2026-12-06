@@ -4,6 +4,7 @@ All Commons answers here are made up; no network."""
 import json
 
 import httpx
+import pytest
 
 from sitt import photos
 
@@ -17,6 +18,7 @@ def page(
     description="",
     licence="CC BY-SA 4.0",
     author="<a href='x'>Asha R</a>",
+    categories="Dadar railway station",
 ):
     return {
         "title": title,
@@ -25,15 +27,15 @@ def page(
                 "width": width,
                 "height": height,
                 "mime": mime,
-                "thumburl": f"https://upload.example/{title}/1920px.jpg",
                 "url": f"https://upload.example/{title}",
                 "descriptionurl": f"https://commons.example/wiki/{title}",
                 "extmetadata": {
                     "DateTimeOriginal": {"value": when},
                     "Artist": {"value": author},
                     "LicenseShortName": {"value": licence},
+                    "LicenseUrl": {"value": "https://creativecommons.org/licenses/by-sa/4.0"},
                     "ImageDescription": {"value": description},
-                    "Categories": {"value": "Dadar railway station"},
+                    "Categories": {"value": categories},
                 },
             }
         ],
@@ -52,17 +54,55 @@ DADAR = [
 ]
 
 
-def transport(pages_for, downloads):
-    def handle(request: httpx.Request) -> httpx.Response:
+class Commons:
+    """A pretend Commons: categories and searches answer from `pages`, renderings and
+    downloads are recorded; `fail` makes downloads of matching URLs fail."""
+
+    def __init__(self, pages, fail=""):
+        self.pages, self.fail = pages, fail
+        self.asked, self.downloads = [], []
+
+    def handle(self, request: httpx.Request) -> httpx.Response:
         if request.url.host == "commons.wikimedia.org":
             params = dict(request.url.params)
             assert params["format"] == "json" and "User-Agent" in request.headers
+            if "titles" in params:  # renderings of the chosen files
+                width = params["iiurlwidth"]
+                return httpx.Response(
+                    200,
+                    json={
+                        "query": {
+                            "pages": [
+                                {
+                                    "title": t,
+                                    "imageinfo": [
+                                        {"thumburl": f"https://upload.example/{t}/{width}px.jpg"}
+                                    ],
+                                }
+                                for t in params["titles"].split("|")
+                            ]
+                        }
+                    },
+                )
+            assert "iiurlwidth" not in params  # discovery never asks for thumbnails
             key = params.get("gcmtitle") or params.get("gsrsearch")
-            return httpx.Response(200, json={"query": {"pages": pages_for(key)}})
-        downloads.append(str(request.url))
-        return httpx.Response(200, content=b"\xff\xd8jpeg", headers={"content-type": "image/jpeg"})
+            self.asked.append(key)
+            return httpx.Response(200, json={"query": {"pages": self.pages(key)}})
+        self.downloads.append(str(request.url))
+        if self.fail and self.fail in str(request.url):
+            return httpx.Response(503)
+        return httpx.Response(
+            200, content=f"jpeg {request.url}".encode(), headers={"content-type": "image/jpeg"}
+        )
 
-    return httpx.MockTransport(handle)
+    def client(self):
+        return httpx.Client(
+            transport=httpx.MockTransport(self.handle), headers={"User-Agent": photos.USER_AGENT}
+        )
+
+
+def dadar_only(key):
+    return DADAR if key == "Category:Dadar railway station" else []
 
 
 def taken(when):
@@ -72,9 +112,12 @@ def taken(when):
 def test_night_by_words_or_camera_clock_and_day_otherwise():
     assert photos.classify("File:X at night.jpg", {}) == "night"
     assert photos.classify("File:X.jpg", taken("2020-01-01 20:05:00")) == "night"
-    assert photos.classify("File:X.jpg", taken("2020-01-01 04:30:00")) == "night"
+    assert photos.classify("File:X.jpg", taken("2020-01-01 05:30:00")) == "night"
     assert photos.classify("File:X.jpg", taken("2020-01-01 09:05:00")) == "day"
     assert photos.classify("File:X.jpg", taken("2020-01-01")) == "day"
+    # Commons's date template: the time is in the datetime attribute, not the text.
+    template = taken('<time class="dtstart" datetime="2014-10-25T19:40">25 October 2014</time>')
+    assert photos.classify("File:X.jpg", template) == "night"
 
 
 def test_maps_locos_portraits_small_and_png_are_left_out():
@@ -86,38 +129,111 @@ def test_maps_locos_portraits_small_and_png_are_left_out():
     }
 
 
-def test_one_day_and_one_night_photo_are_saved_with_credits(tmp_path):
-    downloads = []
-    seen = []
-
-    def pages_for(key):
-        seen.append(key)
-        return DADAR if key == "Category:Dadar railway station" else []
-
-    with httpx.Client(
-        transport=transport(pages_for, downloads), headers={"User-Agent": photos.USER_AGENT}
-    ) as client:
-        credits = photos.fetch_station(client, "DR", "Dadar", tmp_path / "DR")
-    assert seen[0] == "Category:Dadar railway station"
-    assert set(credits) == {"day.jpg", "night.jpg"}
-    assert credits["day.jpg"]["title"] == "File:Dadar station platform 1.jpg"
-    assert credits["night.jpg"]["title"] == "File:Dadar station at night.jpg"  # bigger, says night
-    assert (
-        credits["day.jpg"]["author"] == "Asha R" and credits["day.jpg"]["licence"] == "CC BY-SA 4.0"
+def test_search_results_must_name_the_station():
+    elsewhere = page("File:Busy junction at night.jpg", categories="Thane railway station")
+    assert photos.candidate(elsewhere, "Dadar", from_search=True) is None
+    named = page(
+        "File:IMG_1234.jpg", description="Platform at Dadar", categories="Dadar railway station"
     )
-    assert all(url.endswith("/1920px.jpg") for url in downloads)
-    assert (tmp_path / "DR" / "day.jpg").read_bytes() == b"\xff\xd8jpeg"
-    assert json.loads((tmp_path / "DR" / "credits.json").read_text("utf-8")) == credits
+    assert photos.candidate(named, "Dadar", from_search=True) is not None
+
+
+def test_credits_keep_words_apart_and_use_the_asked_for_attribution():
+    p = page("File:Dadar station 1.jpg", author="Asha R<br>Derivative: Ravi K")
+    c = photos.candidate(p, "Dadar")
+    assert c.author == "Asha R Derivative: Ravi K"
+    p["imageinfo"][0]["extmetadata"]["Attribution"] = {"value": "Photo by <b>Asha</b>"}
+    credit = photos.candidate(p, "Dadar").credit()
+    assert credit["author"] == "Photo by Asha"
+    assert credit["licence_url"].startswith("https://creativecommons.org/")
+
+
+def test_one_day_and_one_night_photo_and_a_tile_are_saved_with_credits(tmp_path):
+    commons = Commons(dadar_only)
+    with commons.client() as client:
+        credits = photos.fetch_station(client, "DR", "Dadar", tmp_path / "DR")
+    assert commons.asked[0] == "Category:Dadar railway station"
+    assert set(credits) == {"day.jpg", "night.jpg", "tile.jpg"}
+    assert credits["day.jpg"]["title"] == "File:Dadar station platform 1.jpg"
+    assert credits["night.jpg"]["title"] == "File:Dadar station at night.jpg"
+    assert credits["tile.jpg"]["title"] == credits["day.jpg"]["title"]
+    assert credits["day.jpg"]["author"] == "Asha R"
+    assert {u.rsplit("/", 1)[1] for u in commons.downloads} == {"1920px.jpg", "640px.jpg"}
+    folder = tmp_path / "DR"
+    assert sorted(p.name for p in folder.iterdir()) == [
+        "credits.json",
+        "day.jpg",
+        "night.jpg",
+        "tile.jpg",
+    ]
+    assert json.loads((folder / "credits.json").read_text("utf-8")) == credits
+
+
+def test_a_failed_download_changes_nothing(tmp_path):
+    """Old photos and their credits stay exactly as they were; no half-written files."""
+    folder = tmp_path / "DR"
+    folder.mkdir()
+    (folder / "day.jpg").write_bytes(b"old day")
+    (folder / "credits.json").write_text('{"day.jpg": {"author": "Old"}}', "utf-8")
+    commons = Commons(dadar_only, fail="night")
+    with commons.client() as client, pytest.raises(httpx.HTTPStatusError):
+        photos.fetch_station(client, "DR", "Dadar", folder)
+    assert sorted(p.name for p in folder.iterdir()) == ["credits.json", "day.jpg"]
+    assert (folder / "day.jpg").read_bytes() == b"old day"
+    assert json.loads((folder / "credits.json").read_text("utf-8")) == {
+        "day.jpg": {"author": "Old"}
+    }
+
+
+def test_looking_again_drops_an_old_photo_with_no_new_one(tmp_path):
+    folder = tmp_path / "DR"
+    folder.mkdir()
+    (folder / "night.jpg").write_bytes(b"someone else's night photo")
+    only_day = [page("File:Dadar station platform 1.jpg")]
+    commons = Commons(lambda key: only_day if key.startswith("Category:Dadar railway") else [])
+    with commons.client() as client:
+        credits = photos.fetch_station(client, "DR", "Dadar", folder)
+    assert "night.jpg" not in credits and not (folder / "night.jpg").exists()
 
 
 def test_junction_category_names_are_tried_and_nothing_found_saves_nothing(tmp_path):
-    seen = []
-
-    def pages_for(key):
-        seen.append(key)
-        return []
-
-    with httpx.Client(transport=transport(pages_for, [])) as client:
+    commons = Commons(lambda key: [])
+    with commons.client() as client:
         assert photos.fetch_station(client, "KYN", "Kalyan", tmp_path / "KYN") == {}
-    assert "Category:Kalyan Junction railway station" in seen
+    assert "Category:Kalyan Junction railway station" in commons.asked
     assert not (tmp_path / "KYN").exists()
+    assert not photos.has_photos(tmp_path / "KYN")
+
+
+def test_commons_errors_continuation_and_rate_limits(monkeypatch):
+    monkeypatch.setattr(photos.time, "sleep", lambda s: None)
+    calls = []
+
+    def handle(request):
+        calls.append(dict(request.url.params))
+        if len(calls) == 1:
+            return httpx.Response(429, headers={"retry-after": "1"})
+        if "cmcontinue" not in request.url.params:
+            return httpx.Response(
+                200,
+                json={
+                    "query": {"pages": [{"title": "a"}]},
+                    "continue": {"cmcontinue": "x", "continue": "-||"},
+                },
+            )
+        return httpx.Response(200, json={"query": {"pages": [{"title": "b"}]}})
+
+    with httpx.Client(transport=httpx.MockTransport(handle)) as client:
+        assert [p["title"] for p in photos._query(client, generator="categorymembers")] == [
+            "a",
+            "b",
+        ]
+
+    def error(request):
+        return httpx.Response(200, json={"error": {"code": "maxlag", "info": "busy"}})
+
+    with (
+        httpx.Client(transport=httpx.MockTransport(error)) as client,
+        pytest.raises(photos.CommonsError),
+    ):
+        photos._query(client, generator="search")

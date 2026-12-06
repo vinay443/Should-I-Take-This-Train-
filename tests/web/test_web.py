@@ -519,8 +519,14 @@ def test_real_photos_by_time_of_day_with_credits(db):
     ]
     assert station["slides"][0].split("?m=")[1].isdigit()  # a new photo gets a new address
     assert station["credits"] == [credit, None]
-    listed = {s["code"]: s["photo"] for s in morning.get("/api/stations").json()}
-    assert listed["DR"].startswith("/photos/DR/day.jpg") and listed["KYN"] is None
+    listed = {s["code"]: s for s in morning.get("/api/stations").json()}
+    assert listed["DR"]["photo"].startswith("/photos/DR/day.jpg") and listed["KYN"]["photo"] is None
+    assert listed["DR"]["photo_credit"] == "Photo: Asha R, CC BY-SA 4.0, Wikimedia Commons"
+    (folder / "tile.jpg").write_bytes(b"small")
+    listed = {s["code"]: s for s in morning.get("/api/stations").json()}
+    assert listed["DR"]["photo"].startswith("/photos/DR/tile.jpg")  # the light copy
+    slides = [u.split("?")[0] for u in morning.get("/api/stations/DR").json()["slides"]]
+    assert "/photos/DR/tile.jpg" not in slides
     evening = TestClient(create_app(db_path=db, model_dir=None, now=lambda: NOW.replace(hour=21)))
     assert evening.get("/api/stations/DR").json()["slides"][0].startswith("/photos/DR/night.jpg")
 
@@ -544,3 +550,10 @@ def test_find_photos_button(db):
     offline = TestClient(create_app(db_path=db, model_dir=None, now=lambda: NOW, find_photos=down))
     response = offline.post("/api/stations/DR/photos")
     assert response.status_code == 502 and "Wikimedia" in response.json()["error"]
+
+    def full(code, name, folder):
+        raise PermissionError(13, "Permission denied")
+
+    disk = TestClient(create_app(db_path=db, model_dir=None, now=lambda: NOW, find_photos=full))
+    response = disk.post("/api/stations/DR/photos")
+    assert response.status_code == 500 and "save" in response.json()["error"]

@@ -48,7 +48,7 @@ async function showList() {
   const version = document.body.dataset.version; // pictures are fixed for a version
   $("station-grid").replaceChildren(...unique.map((station) =>
     el("li", { "data-find": `${station.name} ${station.code}`.toLowerCase() },
-      el("a", { class: "station-tile", href: `/stations/${encodeURIComponent(station.code)}`, colour: colour[station.line] || null },
+      el("a", { class: "station-tile", href: `/stations/${encodeURIComponent(station.code)}`, colour: colour[station.line] || null, title: station.photo_credit || null },
         // Its day photo if there is one; otherwise the drawn city scene (no board under the name).
         el("img", { src: station.photo || `/art/station/${encodeURIComponent(station.code)}/1.svg?v=${version}`, alt: "", loading: "lazy", decoding: "async" }),
         el("span", { class: "tile-name", text: station.name }),
@@ -72,9 +72,13 @@ async function showList() {
 function showCredit(credit) {
   const line = $("photo-credit");
   if (!credit) { line.hidden = true; return; }
-  // Commons photos are free to use with the photographer and licence named.
-  line.replaceChildren("Photo: ", credit.author || "unknown", ", ", credit.licence || "",
-    ", ", el("a", { href: credit.page, rel: "noopener", target: "_blank", text: "Wikimedia Commons" }));
+  // Commons photos are free to use with the photographer, the licence (linked) and the
+  // source named.
+  const licence = credit.licence_url
+    ? el("a", { href: credit.licence_url, rel: "noopener", target: "_blank", text: credit.licence })
+    : credit.licence || "";
+  line.replaceChildren("Photo: ", credit.author || "unknown", ", ", licence, ", ",
+    el("a", { href: credit.page, rel: "noopener", target: "_blank", text: "Wikimedia Commons" }));
   line.hidden = false;
 }
 
@@ -84,7 +88,12 @@ function slideshow(urls, drawn, name, credits = []) {
   const slides = urls.map((url, i) => {
     const img = el("img", { src: url, alt: i === 0 ? `Picture of ${name}` : "", class: i === 0 ? "slide on" : "slide", decoding: "async", loading: i === 0 ? "eager" : "lazy" });
     // A photo that won't load (empty or broken file) gives way to a drawing.
-    img.addEventListener("error", () => { if (!drawn.includes(img.getAttribute("src"))) img.src = drawn[i % drawn.length]; }, { once: true });
+    img.addEventListener("error", () => {
+      if (drawn.includes(img.getAttribute("src"))) return;
+      img.src = drawn[i % drawn.length];
+      credits[i] = null; // a drawing carries no photo credit
+      if (img.classList.contains("on")) showCredit(null);
+    }, { once: true });
     return img;
   });
   holder.replaceChildren(...slides);
