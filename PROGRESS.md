@@ -20,6 +20,13 @@ yet), and Mobond's permission.
 
 ## 2026-12-06 (night)
 
+### Merged with a red Linux check (fixed right after)
+PR #79's last push failed the Linux job on one lint rule (SIM105 in a test), and my merge
+helper merged it anyway: it waited for both jobs to finish but didn't check that they
+passed. No test failed and Windows was green. Fixed in the next PR (the lint), and the
+helper now refuses to merge unless both "check" and "windows" succeeded on the exact head
+commit.
+
 ### Item 62: more colour, station pages with pictures, motion that follows the scroll (asked for)
 - **Colour:** the GTA VI-style palette now shows: the main buttons are a pink-to-orange-to-
   yellow gradient, chosen options turn station-board yellow, numbers come in pink, yellow
