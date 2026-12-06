@@ -36,6 +36,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 
 import duckdb
+import httpx
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
@@ -44,6 +45,7 @@ from pydantic import BaseModel, Field
 
 from sitt import lines as mumbai_lines
 from sitt import matching, next_cli, patterns
+from sitt import photos as commons
 from sitt import station_page as station_info
 from sitt.bot.formatting import trip_tags
 from sitt.bot.parsing import parse_time
@@ -185,8 +187,9 @@ def create_app(
     data_dir: Path | str | None = None,
     now=None,
     collect=None,
+    find_photos=None,
 ) -> FastAPI:
-    """The app. `now` and `collect` can be replaced in tests."""
+    """The app. `now`, `collect` and `find_photos` can be replaced in tests."""
     settings = load_settings()
     db = Path(db_path or settings.db_path)
     models = model_dir if model_dir is not None else settings.model_dir
@@ -263,8 +266,17 @@ def create_app(
             rows = con.execute(
                 f"SELECT code, name, seq, line FROM stations {STATION_LIST_ORDER}"
             ).fetchall()
+        tiles = {code: tile for code in {row[0] for row in rows} if (tile := tile_for(code))}
         return [
-            {"code": code, "name": name, "seq": seq, "line": line} for code, name, seq, line in rows
+            {
+                "code": code,
+                "name": name,
+                "seq": seq,
+                "line": line,
+                "photo": tiles.get(code, {}).get("url"),
+                "photo_credit": tiles.get(code, {}).get("credit"),
+            }
+            for code, name, seq, line in rows
         ]
 
     @app.get("/api/lines")
@@ -314,13 +326,80 @@ def create_app(
             detail = station_info.station_detail(con, code, clock().replace(tzinfo=None))
         if detail is None:
             raise HTTPException(404, f"No station with the code {code!r}.")
-        own = photos_for(detail["code"])
+        code = detail["code"]
+        own = ordered_photos(code, night=commons.is_night_hour(clock().hour))
+        credits = photo_credits(code)
         # The city first: the platform scene's board would repeat the name in the title.
-        drawn = [f"/art/station/{detail['code']}/{n}.svg?v={version}" for n in (1, 2, 0)]
+        drawn = [f"/art/station/{code}/{n}.svg?v={version}" for n in (1, 2, 0)]
         detail["photos"] = bool(own)
-        detail["slides"] = [f"/photos/{detail['code']}/{name}" for name in own] or drawn
+        detail["slides"] = [f"/photos/{code}/{name}{stamp(code, name)}" for name in own] or drawn
+        detail["credits"] = [credits.get(name) for name in own] if own else []
         detail["drawn"] = drawn  # shown in place of a photo that won't load
         return detail
+
+    def ordered_photos(code: str, night: bool) -> list[str]:
+        """A station's photos, the one that suits the time of day first (night.jpg after
+        dark, day.jpg otherwise), then the rest by name."""
+        own = [name for name in photos_for(code) if name != "tile.jpg"]  # the list's copy
+        first = "night.jpg" if night else "day.jpg"
+        return sorted(own, key=lambda name: (name != first, name))
+
+    def tile_for(code: str) -> dict | None:
+        """The small photo for the station list (tile.jpg, else its day photo) and a
+        one-line credit, or None for a station without photos."""
+        own = photos_for(code)
+        name = next((n for n in ("tile.jpg", "day.jpg") if n in own), own[0] if own else None)
+        if name is None:
+            return None
+        credit = photo_credits(code).get(name) or {}
+        line = ", ".join(x for x in (credit.get("author"), credit.get("licence")) if x)
+        return {
+            "url": f"/photos/{code}/{name}{stamp(code, name)}",
+            "credit": f"Photo: {line}, Wikimedia Commons" if line else None,
+        }
+
+    def photo_credits(code: str) -> dict:
+        """Who took each photo and its licence, as sitt-photos saved them (credits.json)."""
+        path = photos / code / "credits.json"
+        if not photos_for(code) or not path.is_file():
+            return {}
+        try:
+            data = json.loads(path.read_text("utf-8"))
+        except (OSError, ValueError):
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    def stamp(code: str, name: str) -> str:
+        """?m=<modified time>, so a replaced photo is never served from an old copy."""
+        try:
+            return f"?m={int((photos / code / name).stat().st_mtime)}"
+        except OSError:
+            return ""
+
+    photo_locks: dict[str, threading.Lock] = {}
+
+    @app.post("/api/stations/{code}/photos")
+    def station_find_photos(code: str) -> dict:
+        """Look on Wikimedia Commons for a day and a night photo of this station (only when
+        someone presses the button on its page)."""
+        known = station_code(code) if STATION_CODE.fullmatch(code) else None
+        if known is None:
+            raise HTTPException(404, f"No station with the code {code!r}.")
+        with read() as con:
+            name = con.execute("SELECT name FROM stations WHERE code = ?", [known]).fetchone()[0]
+        with photo_locks.setdefault(known, threading.Lock()):  # one search per station
+            try:
+                credits = (find_photos or _find_photos)(known, name, photos / known)
+            except (httpx.HTTPError, commons.CommonsError) as error:
+                logging.getLogger(__name__).warning("photo search failed: %s", error)
+                message = "Couldn't reach Wikimedia Commons. Try again later."
+                raise HTTPException(502, message) from error
+            except OSError as error:
+                logging.getLogger(__name__).warning("couldn't save photos: %s", error)
+                message = f"Couldn't save the photos on the PC ({error.strerror or error})."
+                raise HTTPException(500, message) from error
+        kinds = sorted(c.get("kind", "") for c in credits.values())
+        return {"found": kinds}
 
     @app.get("/photos/{code}/{name}", include_in_schema=False)
     def station_photo(code: str, name: str) -> FileResponse:
@@ -592,6 +671,11 @@ PHOTO_TYPES = {".jpg", ".jpeg", ".png", ".webp", ".avif"}
 HERO_KEYS = ("trip", "stations", "patterns", "lines", "metro")  # a header picture per page
 # Pictures are drawn from code and fixed for a version: browsers may keep them a day.
 ART_CACHE = {"Cache-Control": "public, max-age=86400"}
+
+
+def _find_photos(code: str, name: str, folder: Path) -> dict:
+    with commons.make_client() as client:
+        return commons.fetch_station(client, code, name, folder)
 
 
 @functools.lru_cache(maxsize=256)

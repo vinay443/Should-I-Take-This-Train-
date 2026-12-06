@@ -11,7 +11,9 @@
 @font-face { font-family: "Doto"; font-weight: 900; font-display: swap;
   src: url("fonts/doto-latin-900-normal.woff2") format("woff2"); }
 
-/* Light ("daybreak") first; dark ("dusk") from the system setting or data-theme. */
+/* The app is dark ("dusk") on every device: photos and posters sit on night indigo, as
+   on the game sites it takes its colours from. The light ("daybreak") tokens below stay
+   for a page that sets data-theme="light". */
 :root {
   --bg: #f4f1fb;
   --surface: #ffffff;
@@ -61,7 +63,7 @@
   --rail-amount: 30%;
 }
 
-@media (prefers-color-scheme: dark) {
+@media all {  /* dark everywhere, whatever the system setting */
   :root:not([data-theme="light"]) {
     --bg: #14122e; --surface: #1d1a42; --raised: #27235a; --ink: #f6f0fb; --ink-soft: #b3aad6;
     --line: #332e6b; --hair: rgb(255 255 255 / .07); --pink: #ff6fb1; --coral: #ff9466;
@@ -833,3 +835,19 @@ input[type="search"]:focus-visible { outline: none; border-color: var(--focus); 
 @media (prefers-reduced-motion: reduce) {
   .track li::before { background: var(--rail); }
 }
+
+/* Who took the photo: Commons photos are free to use with this credit shown. */
+.photo-credit {
+  position: absolute; top: .8rem; right: 1rem; max-width: min(28rem, 70%); margin: 0;
+  padding: .3rem .7rem; border-radius: 999px; font-size: .74rem; line-height: 1.3;
+  color: rgb(255 255 255 / .92); background: rgb(12 8 34 / .55);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  /* Up to two lines, so the licence and the Commons link always show, even on a phone. */
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  overflow: hidden; border-radius: 14px;
+}
+.photo-credit[hidden] { display: none; }
+.photo-credit a { color: #fff; }
+@media (max-width: 34rem) { .photo-credit { left: .75rem; right: .75rem; max-width: none; top: .6rem; } }
+.find-photos { margin-top: 1rem; }
+.find-photos p { color: var(--ink-soft); }

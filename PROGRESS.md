@@ -18,7 +18,46 @@ runs and a real delay model at 28 days follow by themselves), the Harbour UP PDF
 26b), the 2027 holidays once Maharashtra publishes them (item 5; checked 3 December: not
 yet), and Mobond's permission.
 
-## 2026-12-06 (night)
+## 2026-12-06 (late)
+
+### Item 63: real station photos, one by day and one by night; dark everywhere (asked for)
+- The drawn pictures weren't what was wanted: real photos of each station, day and night.
+  This workspace can't reach any photo site (Wikimedia, Unsplash, Pexels and others are all
+  refused, and the web reader couldn't open Commons pages either), so the photos are
+  fetched by the app on the PC, which has the internet, and only when asked.
+- **`uv run sitt-photos`** (new) goes through every station and asks Wikimedia Commons for
+  its photos: the station's own category ("Dadar railway station", "Kalyan Junction railway
+  station") and a search by name. It keeps landscape JPEG photos at least 1200 px wide,
+  leaves out maps, logos, signs, tickets and locomotive photos, sorts night from day by the
+  title, description and categories ("night", "evening", "dusk") or the camera's clock
+  (19:00-05:00), and saves the best of each as `data/photos/<CODE>/day.jpg` and `night.jpg`
+  (1920 px) with `credits.json`. It says which stations Commons has no day or night photo
+  of. `sitt-photos DR KYN` for some stations, `--force` to look again.
+- **Station pages** show the photo that suits the time first (night after 19:00), with the
+  photographer, licence and a link to Commons on the picture (Commons photos are free to use
+  only with that credit). The station list uses each station's day photo. A station without
+  photos has a **Find real photos** button that fetches them for that station there and
+  then; if Commons can't be reached it says so and keeps the drawings.
+- **Dark everywhere:** the white page around a dark photo looked wrong, so the app is now
+  dark on every device, whatever the system setting.
+- Checked: lint, format, all tests (new: `tests/test_photos.py` with made-up Commons
+  answers: day/night sorting, what's left out, files and credits saved, Junction category
+  names; web tests for time-of-day order, credits, the station list's photo, the button and
+  its errors); offline, patterns and accessibility browser checks pass. Real Commons results
+  couldn't be tried from here: the first run on the PC is the real test.
+- A cold review checked the Commons requests against the MediaWiki source and found real
+  problems, all fixed with tests: asking for thumbnails while listing a category hid every
+  file past the 50th (Commons renders 50 per request), so listing now skips thumbnails and
+  only the two chosen photos are rendered; Commons errors and "too many requests" are
+  handled (one wait, then a 1 s pause between stations); a failed download now changes
+  nothing (new photos and credits swap in together, old photos not in the new set are
+  removed, no half-written files), so a photo never shows under the wrong credit; search
+  results must name the station; the camera time is read from Commons's date template;
+  the credit links the licence, uses the author's own attribution text when given, keeps
+  words apart, and wraps to two lines on a phone instead of being cut off; the station
+  list uses a light 640 px tile.jpg with its credit; the button's errors say whether
+  Commons or saving failed; two searches for one station can't collide.
+
 
 ### Merged with a red Linux check (fixed right after)
 PR #79's last push failed the Linux job on one lint rule (SIM105 in a test), and my merge

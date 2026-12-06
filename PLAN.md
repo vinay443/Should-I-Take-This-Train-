@@ -411,6 +411,10 @@ Vibrant palette (pink, yellow, cobalt, orange, teal), drawn poster headers, a pa
 station with a slideshow of drawn scenes (or your photos), scroll-driven motion, phone
 pass (PROGRESS.md, docs/web.md).
 
+### 63. Real station photos, day and night; dark everywhere — [x]
+`sitt-photos` and a Find real photos button fetch a day and a night photo per station from
+Wikimedia Commons, credited; the app is dark on every device.
+
 ### On the user's PC, only if a working shell is available
 `mcp__remote-devices__device_bash` was blocked by a Windows update on 2026-10-12/13. If it
 works in a later session: `git pull`, `uv sync`, start `uv run sitt-web --no-browser` in the
