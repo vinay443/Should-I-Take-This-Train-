@@ -31,6 +31,7 @@ sitt-next = "sitt.next_cli:main"
 sitt-web = "sitt.web.run:main"
 sitt-patterns = "sitt.patterns:main"
 sitt-timetable-reload = "sitt.ingest.reload:main"
+sitt-photos = "sitt.photos:main"
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13"]

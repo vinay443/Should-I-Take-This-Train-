@@ -49,8 +49,8 @@ async function showList() {
   $("station-grid").replaceChildren(...unique.map((station) =>
     el("li", { "data-find": `${station.name} ${station.code}`.toLowerCase() },
       el("a", { class: "station-tile", href: `/stations/${encodeURIComponent(station.code)}`, colour: colour[station.line] || null },
-        // The city scene: no station board for the name to sit on.
-        el("img", { src: `/art/station/${encodeURIComponent(station.code)}/1.svg?v=${version}`, alt: "", loading: "lazy", decoding: "async" }),
+        // Its day photo if there is one; otherwise the drawn city scene (no board under the name).
+        el("img", { src: station.photo || `/art/station/${encodeURIComponent(station.code)}/1.svg?v=${version}`, alt: "", loading: "lazy", decoding: "async" }),
         el("span", { class: "tile-name", text: station.name }),
         el("span", { class: "tile-code" }, el("span", { class: "dot", "aria-hidden": "true" }), station.code)))));
   $("station-list").hidden = false;
@@ -69,8 +69,18 @@ async function showList() {
 
 // ---- one station ----
 
-function slideshow(urls, drawn, name) {
+function showCredit(credit) {
+  const line = $("photo-credit");
+  if (!credit) { line.hidden = true; return; }
+  // Commons photos are free to use with the photographer and licence named.
+  line.replaceChildren("Photo: ", credit.author || "unknown", ", ", credit.licence || "",
+    ", ", el("a", { href: credit.page, rel: "noopener", target: "_blank", text: "Wikimedia Commons" }));
+  line.hidden = false;
+}
+
+function slideshow(urls, drawn, name, credits = []) {
   const holder = $("slides");
+  showCredit(credits[0]);
   const slides = urls.map((url, i) => {
     const img = el("img", { src: url, alt: i === 0 ? `Picture of ${name}` : "", class: i === 0 ? "slide on" : "slide", decoding: "async", loading: i === 0 ? "eager" : "lazy" });
     // A photo that won't load (empty or broken file) gives way to a drawing.
@@ -99,11 +109,38 @@ function slideshow(urls, drawn, name) {
     index = (index + 1) % slides.length;
     slides[index].classList.add("on");
     dots[index].classList.add("on");
+    showCredit(credits[index]);
   }, 6000);
 }
 
 function fact(label, value) {
   return el("div", { class: "fact" }, el("dt", { text: label }), el("dd", { text: value }));
+}
+
+function setUpFindPhotos(station) {
+  const box = $("find-photos");
+  box.hidden = station.photos || offline;
+  if (box.hidden) return;
+  const button = $("find-photos-button");
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    button.textContent = "Looking on Wikimedia Commons…";
+    try {
+      const response = await fetch(`/api/stations/${encodeURIComponent(station.code)}/photos`, { method: "POST" });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.error || "Couldn't reach Wikimedia Commons.");
+      if (!body.found.length) {
+        $("find-photos-text").textContent = "No suitable photo of this station is on Wikimedia Commons yet, so the drawings stay.";
+        button.hidden = true;
+        return;
+      }
+      location.reload(); // show them
+    } catch (error) {
+      $("find-photos-text").textContent = `${error.message} The drawings stay for now.`;
+      button.disabled = false;
+      button.textContent = "Try again";
+    }
+  });
 }
 
 async function showStation(code) {
@@ -116,7 +153,8 @@ async function showStation(code) {
   $("poster-lines").replaceChildren(...station.lines.map((line) =>
     el("a", { class: "line-chip", href: `/lines/${line.key}`, colour: line.colour },
       el("span", { class: "dot", "aria-hidden": "true" }), line.name)));
-  slideshow(station.slides, station.drawn || [], station.name);
+  slideshow(station.slides, station.drawn || [], station.name, station.credits || []);
+  setUpFindPhotos(station);
 
   const [first, last] = station.first_last || ["–", "–"];
   $("station-facts").replaceChildren(

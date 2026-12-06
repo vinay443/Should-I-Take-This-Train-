@@ -43,13 +43,23 @@ from `/api/lines` and `/api/lines/{key}`.
 **Stations** (`/stations`) shows a poster for every station; a station's page
 (`/stations/DR`) puts its name in front of a slow slideshow of pictures, with its lines, how
 many trains call today, its first and last train, the next trains leaving it (scheduled
-times) and a button to plan a trip from there. The pictures are illustrations the app draws
-itself (`src/sitt/web/art.py`): three scenes per station (the line crossing the city, the
+times) and a button to plan a trip from there. **Real photos:** run `uv run sitt-photos` on the PC (it needs the
+internet; it runs only when you start it) and it fetches, for every station, one photo by
+day and one by night from Wikimedia Commons into `data/photos/<CODE>/day.jpg` and
+`night.jpg`, with `credits.json`. A station's page shows the photo that suits the time of
+day first (night after 19:00) and credits the photographer and licence on the picture, as
+Commons requires. `uv run sitt-photos DR KYN` does just those stations, `--force` looks
+again. A station without photos has a **Find real photos** button that does the same for
+that one station. Stations Commons has no night photo of keep just the day one; the command
+lists them. Until then (or if Commons has nothing), the pictures are illustrations the app
+draws itself (`src/sitt/web/art.py`): three scenes per station (the line crossing the city, the
 tracks running in, the platform with the yellow station board) under a Mumbai sky picked
 from the station's code. To use real photos instead, put them in `data/photos/<CODE>/`
 next to the database (jpg, png, webp or avif); a station with photos shows those. Every
 page's header is a drawn scene too. The slideshow can be paused, and doesn't run with
 "reduce motion" set.
+
+The app is dark on every device (photos and posters sit on night indigo).
 
 **Motion that follows the scroll.** Where the browser supports scroll-driven animations
 (Chrome, Edge, Samsung Internet, Safari 26), the header picture sinks and the title lifts
@@ -251,6 +261,7 @@ yourself. Interactive docs are at <http://127.0.0.1:8000/api/docs>.
 | `POST /api/collect` | One live collection round (NTES; Mobond only if both its switches are on) |
 | `GET /api/patterns` | Delay by hour, part of the day and direction, from real readings (the **Delay patterns** page) |
 | `GET /api/stations/{code}` | One station: name, lines, trains today, first and last train, the next departures (`time`, `day`, `train`, `type`, `line`, `toward`), and `slides`: its pictures (your photos, or the drawn scenes); 404 for an unknown code |
+| `POST /api/stations/{code}/photos` | Fetch a day and a night photo of the station from Wikimedia Commons now (the page's Find real photos button); `{"found": ["day", "night"]}`, 502 if Commons can't be reached |
 | `GET /api/lines` | Every Mumbai suburban line: name, route, railway, colour, and how many trains and stations of it are loaded |
 | `GET /api/lines/{key}` | One line (`central`, `western`, `harbour`, `transharbour`, `port`, `vasai_diva`): the above plus fast/slow counts, its stations in order, and `track`: the line's shape from its trains' stops (a trunk, then a branch for each way the trains split); 404 for any other key |
 | `GET /api/reports` | The latest crowd reports |

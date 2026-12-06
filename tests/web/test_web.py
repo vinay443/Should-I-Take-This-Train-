@@ -1,8 +1,10 @@
 """The web app's API (sitt.web.app), against the invented sample timetable. No network."""
 
 import contextlib
+import json
 from datetime import UTC, datetime, timedelta
 
+import httpx
 import pytest
 from conftest import SAMPLE_CSV
 from fastapi.testclient import TestClient
@@ -459,7 +461,8 @@ def test_your_own_photos_replace_the_drawings(db):
     (db.parent / "photos" / "secret.jpg").write_bytes(b"outside the station folder")
     client = TestClient(create_app(db_path=db, model_dir=None, now=lambda: NOW))
     station = client.get("/api/stations/DR").json()
-    assert station["photos"] and station["slides"] == ["/photos/DR/a.webp", "/photos/DR/b.jpg"]
+    slides = [url.split("?")[0] for url in station["slides"]]
+    assert station["photos"] and slides == ["/photos/DR/a.webp", "/photos/DR/b.jpg"]
     assert client.get("/photos/DR/b.jpg").content == b"\xff\xd8 jpeg"
     for bad in ("/photos/DR/notes.txt", "/photos/DR/..%2Fsecret.jpg", "/photos/DR/missing.jpg"):
         assert client.get(bad).status_code == 404, bad
@@ -499,3 +502,45 @@ def test_station_data_says_when_it_is_from(client):
     station = client.get("/api/stations/DR").json()
     assert station["as_of"] == NOW.strftime("%Y-%m-%d %H:%M")
     assert len(station["drawn"]) == 3
+
+
+def test_real_photos_by_time_of_day_with_credits(db):
+    folder = db.parent / "photos" / "DR"
+    folder.mkdir(parents=True)
+    (folder / "day.jpg").write_bytes(b"day")
+    (folder / "night.jpg").write_bytes(b"night")
+    credit = {"author": "Asha R", "licence": "CC BY-SA 4.0", "page": "https://c/x", "kind": "day"}
+    (folder / "credits.json").write_text(json.dumps({"day.jpg": credit}), "utf-8")
+    morning = TestClient(create_app(db_path=db, model_dir=None, now=lambda: NOW))  # 07:00
+    station = morning.get("/api/stations/DR").json()
+    assert [u.split("?")[0] for u in station["slides"]] == [
+        "/photos/DR/day.jpg",
+        "/photos/DR/night.jpg",
+    ]
+    assert station["slides"][0].split("?m=")[1].isdigit()  # a new photo gets a new address
+    assert station["credits"] == [credit, None]
+    listed = {s["code"]: s["photo"] for s in morning.get("/api/stations").json()}
+    assert listed["DR"].startswith("/photos/DR/day.jpg") and listed["KYN"] is None
+    evening = TestClient(create_app(db_path=db, model_dir=None, now=lambda: NOW.replace(hour=21)))
+    assert evening.get("/api/stations/DR").json()["slides"][0].startswith("/photos/DR/night.jpg")
+
+
+def test_find_photos_button(db):
+    asked = []
+
+    def fake(code, name, folder):
+        asked.append((code, name, folder.name))
+        return {"day.jpg": {"kind": "day"}, "night.jpg": {"kind": "night"}}
+
+    client = TestClient(create_app(db_path=db, model_dir=None, now=lambda: NOW, find_photos=fake))
+    assert client.post("/api/stations/dr/photos").json() == {"found": ["day", "night"]}
+    assert asked == [("DR", "Dadar", "DR")]
+    assert client.post("/api/stations/NOPE/photos").status_code == 404
+    assert client.post("/api/stations/..%2F/photos").status_code == 404
+
+    def down(code, name, folder):
+        raise httpx.ConnectError("no internet")
+
+    offline = TestClient(create_app(db_path=db, model_dir=None, now=lambda: NOW, find_photos=down))
+    response = offline.post("/api/stations/DR/photos")
+    assert response.status_code == 502 and "Wikimedia" in response.json()["error"]

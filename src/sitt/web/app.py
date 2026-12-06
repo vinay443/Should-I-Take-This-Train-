@@ -185,8 +185,9 @@ def create_app(
     data_dir: Path | str | None = None,
     now=None,
     collect=None,
+    find_photos=None,
 ) -> FastAPI:
-    """The app. `now` and `collect` can be replaced in tests."""
+    """The app. `now`, `collect` and `find_photos` can be replaced in tests."""
     settings = load_settings()
     db = Path(db_path or settings.db_path)
     models = model_dir if model_dir is not None else settings.model_dir
@@ -263,8 +264,14 @@ def create_app(
             rows = con.execute(
                 f"SELECT code, name, seq, line FROM stations {STATION_LIST_ORDER}"
             ).fetchall()
+        with_photos = {
+            code: f"/photos/{code}/{own[0]}{stamp(code, own[0])}"
+            for code in {row[0] for row in rows}
+            if (own := ordered_photos(code, night=False))
+        }
         return [
-            {"code": code, "name": name, "seq": seq, "line": line} for code, name, seq, line in rows
+            {"code": code, "name": name, "seq": seq, "line": line, "photo": with_photos.get(code)}
+            for code, name, seq, line in rows
         ]
 
     @app.get("/api/lines")
@@ -314,13 +321,60 @@ def create_app(
             detail = station_info.station_detail(con, code, clock().replace(tzinfo=None))
         if detail is None:
             raise HTTPException(404, f"No station with the code {code!r}.")
-        own = photos_for(detail["code"])
+        code = detail["code"]
+        hour = clock().hour
+        own = ordered_photos(code, night=hour >= 19 or hour < 6)
+        credits = photo_credits(code)
         # The city first: the platform scene's board would repeat the name in the title.
-        drawn = [f"/art/station/{detail['code']}/{n}.svg?v={version}" for n in (1, 2, 0)]
+        drawn = [f"/art/station/{code}/{n}.svg?v={version}" for n in (1, 2, 0)]
         detail["photos"] = bool(own)
-        detail["slides"] = [f"/photos/{detail['code']}/{name}" for name in own] or drawn
+        detail["slides"] = [f"/photos/{code}/{name}{stamp(code, name)}" for name in own] or drawn
+        detail["credits"] = [credits.get(name) for name in own] if own else []
         detail["drawn"] = drawn  # shown in place of a photo that won't load
         return detail
+
+    def ordered_photos(code: str, night: bool) -> list[str]:
+        """A station's photos, the one that suits the time of day first (night.jpg after
+        dark, day.jpg otherwise), then the rest by name."""
+        own = photos_for(code)
+        first = "night.jpg" if night else "day.jpg"
+        return sorted(own, key=lambda name: (name != first, name))
+
+    def photo_credits(code: str) -> dict:
+        """Who took each photo and its licence, as sitt-photos saved them (credits.json)."""
+        path = photos / code / "credits.json"
+        if not photos_for(code) or not path.is_file():
+            return {}
+        try:
+            data = json.loads(path.read_text("utf-8"))
+        except (OSError, ValueError):
+            return {}
+        return data if isinstance(data, dict) else {}
+
+    def stamp(code: str, name: str) -> str:
+        """?m=<modified time>, so a replaced photo is never served from an old copy."""
+        try:
+            return f"?m={int((photos / code / name).stat().st_mtime)}"
+        except OSError:
+            return ""
+
+    @app.post("/api/stations/{code}/photos")
+    def station_find_photos(code: str) -> dict:
+        """Look on Wikimedia Commons for a day and a night photo of this station (only when
+        someone presses the button on its page)."""
+        known = station_code(code) if STATION_CODE.fullmatch(code) else None
+        if known is None:
+            raise HTTPException(404, f"No station with the code {code!r}.")
+        with read() as con:
+            name = con.execute("SELECT name FROM stations WHERE code = ?", [known]).fetchone()[0]
+        try:
+            credits = (find_photos or _find_photos)(known, name, photos / known)
+        except Exception as error:  # network trouble: say so, keep the drawings
+            logging.getLogger(__name__).warning("photo search failed: %s", error)
+            message = "Couldn't reach Wikimedia Commons. Try again later."
+            raise HTTPException(502, message) from error
+        kinds = sorted(c.get("kind", "") for c in credits.values())
+        return {"found": kinds}
 
     @app.get("/photos/{code}/{name}", include_in_schema=False)
     def station_photo(code: str, name: str) -> FileResponse:
@@ -592,6 +646,13 @@ PHOTO_TYPES = {".jpg", ".jpeg", ".png", ".webp", ".avif"}
 HERO_KEYS = ("trip", "stations", "patterns", "lines", "metro")  # a header picture per page
 # Pictures are drawn from code and fixed for a version: browsers may keep them a day.
 ART_CACHE = {"Cache-Control": "public, max-age=86400"}
+
+
+def _find_photos(code: str, name: str, folder: Path) -> dict:
+    from sitt import photos as commons  # only needed when the button is pressed
+
+    with commons.make_client() as client:
+        return commons.fetch_station(client, code, name, folder)
 
 
 @functools.lru_cache(maxsize=256)
