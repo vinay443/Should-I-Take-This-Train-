@@ -1,5 +1,6 @@
 """The web app's API (sitt.web.app), against the invented sample timetable. No network."""
 
+import contextlib
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -474,10 +475,9 @@ def test_photo_addresses_cant_reach_outside_the_station_folders(db):
     elsewhere = db.parent / "elsewhere"
     elsewhere.mkdir()
     (elsewhere / "x.jpg").write_bytes(b"another folder")
-    try:
+    # On Windows without the right to make links there's nothing to test.
+    with contextlib.suppress(OSError):
         (photos / "DR" / "link.jpg").symlink_to(elsewhere / "x.jpg")
-    except OSError:  # Windows without the right to make links: nothing to test there
-        pass
     (photos / "NOTASTN").mkdir()
     (photos / "NOTASTN" / "y.jpg").write_bytes(b"no such station")
     client = TestClient(create_app(db_path=db, model_dir=None, now=lambda: NOW))
