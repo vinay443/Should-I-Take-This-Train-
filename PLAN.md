@@ -402,6 +402,10 @@ New look across the web app (dusk palette, light CSS-only motion), a sidebar / p
 bar on every page, Local railways pages for every Mumbai line, Metro placeholder
 (PROGRESS.md, docs/web.md).
 
+### 61. Line pages draw the branches — [x]
+A line's page shows its trunk and forks (Harbour at Vadala Road, Central at Kalyan), worked
+out from the trains' stops, instead of one straight list.
+
 ### On the user's PC, only if a working shell is available
 `mcp__remote-devices__device_bash` was blocked by a Windows update on 2026-10-12/13. If it
 works in a later session: `git pull`, `uv sync`, start `uv run sitt-web --no-browser` in the

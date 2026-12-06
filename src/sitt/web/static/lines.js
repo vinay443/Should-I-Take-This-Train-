@@ -62,6 +62,53 @@ function fact(label, value) {
   return el("div", { class: "fact" }, el("dt", { text: label }), el("dd", { text: value }));
 }
 
+function stop(station, junction) {
+  return el("li", { class: junction ? "junction" : null },
+    el("span", { class: "stop-name", text: station.name }), el("small", { text: station.code }),
+    junction ? el("span", { class: "fork-note", text: "Branches here" }) : null);
+}
+
+let branchIds = 0;
+
+/** A segment of the line (its stations, then its branches) as a list of nodes. */
+function drawSegment(segment, first) {
+  const { stations, branches } = segment;
+  const forks = branches.length > 1;
+  const from = stations[0].name;
+  const to = stations[stations.length - 1].name;
+  const list = el("ol", {
+    class: forks || !first ? "track" : "track flat",
+    "aria-label": first ? `${from} to ${to}` : null,
+  }, stations.map((station, i) => stop(station, forks && i === stations.length - 1)));
+  if (!branches.length) return [list];
+  // A segment never ends in a single branch (it would have run straight on), but if one
+  // did, draw it straight on.
+  if (!forks) return [list, ...drawSegment(branches[0], false)];
+  const columns = el("div", { class: "branches" });
+  columns.style.setProperty("--n", branches.length);
+  branches.forEach((branch, i) => {
+    const id = `branch-${++branchIds}`;
+    const end = finalStation(branch);
+    const count = countStations(branch);
+    const part = el("section", { class: "branch", "aria-labelledby": id },
+      el("h3", { class: "branch-to", id },
+        `Towards ${end}`, el("small", { text: count === 1 ? "1 station" : `${count} stations` })),
+      ...drawSegment(branch, false));
+    part.style.setProperty("--i", i);
+    columns.append(part);
+  });
+  return [list, columns];
+}
+
+/** Where a branch ends: its last station, or (if it forks again) its first branch's end. */
+function finalStation(segment) {
+  return segment.branches.length ? finalStation(segment.branches[0]) : segment.stations[segment.stations.length - 1].name;
+}
+
+function countStations(segment) {
+  return segment.stations.length + segment.branches.reduce((n, b) => n + countStations(b), 0);
+}
+
 async function showOne(key) {
   const line = await getJSON(`/api/lines/${encodeURIComponent(key)}`);
   document.title = `${line.name} · Should I take this train?`;
@@ -89,11 +136,13 @@ async function showOne(key) {
         el("code", { text: `--line ${line.key}` }), "."));
   }
   if (line.station_list.length) {
-    const track = $("track");
-    track.style.setProperty("--line-colour", line.colour);
-    track.replaceChildren(...line.station_list.map((station) =>
-      el("li", {}, station.name, el("small", { text: station.code }))));
-    track.hidden = false;
+    const route = $("track");
+    route.style.setProperty("--line-colour", line.colour);
+    // Drawn as the trains run it (trunk, then a fork for each branch); a plain list of the
+    // stations if the shape isn't known.
+    const track = line.track || { stations: line.station_list, branches: [] };
+    route.replaceChildren(...drawSegment(track, true));
+    route.hidden = false;
     $("stations-heading").hidden = false;
   }
   $("one-line").hidden = false;

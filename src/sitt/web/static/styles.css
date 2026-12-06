@@ -53,6 +53,9 @@
   --sans: "Atkinson Hyperlegible", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
   --dot: "Doto", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --rail-w: 16rem;
+  /* Line tracks: the line's colour, deepened on light pages so it holds up as a graphic. */
+  --rail-into: #1b1838;
+  --rail-amount: 30%;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -62,7 +65,7 @@
     --go: #4fe0c8; --warn: #ff9466; --focus: #b9a6ff; --glass: rgb(24 21 56 / .92);
     --glow-a: rgb(255 95 168 / .18); --glow-b: rgb(76 82 230 / .22);
     --shadow: 0 1px 0 rgb(255 255 255 / .04) inset, 0 10px 30px rgb(0 0 0 / .35);
-    --board: #0c0a22;
+    --board: #0c0a22; --rail-into: #14122e; --rail-amount: 12%;
     color-scheme: dark;
   }
 }
@@ -72,7 +75,7 @@
   --go: #4fe0c8; --warn: #ff9466; --focus: #b9a6ff; --glass: rgb(24 21 56 / .92);
   --glow-a: rgb(255 95 168 / .18); --glow-b: rgb(76 82 230 / .22);
   --shadow: 0 1px 0 rgb(255 255 255 / .04) inset, 0 10px 30px rgb(0 0 0 / .35);
-  --board: #0c0a22;
+  --board: #0c0a22; --rail-into: #14122e; --rail-amount: 12%;
   color-scheme: dark;
 }
 
@@ -585,19 +588,63 @@ details[open] > :not(summary) { animation: open .3s var(--ease); }
 .fact { background: var(--surface); border: 1px solid var(--hair); border-radius: var(--r-md); padding: .85rem 1rem; box-shadow: var(--shadow); margin: 0; }
 .fact dt { color: var(--ink-soft); font-size: .84rem; }
 .fact dd { margin: .1rem 0 0; font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-/* A line drawn as a line: stations as stops on a coloured track. */
-.track { list-style: none; margin: 0; padding: .4rem 0 .4rem 0; columns: 2 14rem; column-gap: 2rem; }
-.track li { position: relative; break-inside: avoid; padding: .32rem 0 .32rem 1.6rem; }
-.track li::before { content: ""; position: absolute; left: .42rem; top: 0; bottom: 0; width: 3px; background: var(--line-colour); opacity: .55; }
-.track li::after { content: ""; position: absolute; left: .17rem; top: 50%; width: .55rem; height: .55rem; margin-top: -.34rem; border-radius: 50%; background: var(--surface); border: 2px solid var(--line-colour); }
+/* A line drawn as a line: stations as stops on a coloured track, forking where the trains
+   do. Each column's offset is known from --i and --gap, so the fork's elbow reaches back to
+   the trunk with plain CSS. */
+.route {
+  --rail: color-mix(in srgb, var(--line-colour), var(--rail-into) var(--rail-amount));
+  --x: .42rem;           /* where the rail runs, from the left of each column */
+  margin-top: .2rem;
+  animation: draw .8s var(--ease) both;
+}
+@keyframes draw { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.track { list-style: none; margin: 0; padding: 0; }
+.track.flat { columns: 2 14rem; column-gap: 2rem; }
+.track li { position: relative; break-inside: avoid; padding: .34rem 0 .34rem 1.6rem; }
+.track li::before { content: ""; position: absolute; left: var(--x); top: 0; bottom: 0; width: 3px; background: var(--rail); }
+.track li::after { content: ""; position: absolute; left: calc(var(--x) - .25rem); top: 50%; width: .55rem; height: .55rem; margin-top: -.34rem; border-radius: 50%; background: var(--surface); border: 2px solid var(--rail); }
 .track li small { color: var(--ink-soft); margin-left: .35rem; }
+.route > .track:first-child li:first-child::before { top: 50%; }
+.route > .track:only-child li:last-child::before,
+.track.flat li:last-child::before,
+.branch > .track:last-child li:last-child::before { bottom: 50%; }
+/* Ends of the line: a filled stop. */
+.route > .track:first-child li:first-child::after,
+.route > .track:only-child li:last-child::after,
+.branch > .track:last-child li:last-child::after { background: var(--rail); }
+/* The junction: a bigger stop, and a quiet note. */
+.track li.junction { font-weight: 700; }
+.track li.junction::after { width: .9rem; height: .9rem; left: calc(var(--x) - .42rem); margin-top: -.5rem; background: var(--rail); border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--rail); }
+.fork-note { display: inline-block; margin-left: .5rem; padding: .05rem .5rem; border-radius: 999px; background: var(--raised); color: var(--ink-soft); font-size: .76rem; font-weight: 700; vertical-align: .1em; }
+.branches { --gap: 1.25rem; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: var(--gap); }
+.branch { position: relative; padding-top: 1.6rem; min-width: 0; }
+.branch::before {
+  content: ""; position: absolute; top: 0; height: 1.6rem;
+  left: calc(var(--i) * -1 * (100% + var(--gap)) + var(--x));
+  right: calc(100% - var(--x) - 3px);
+  border: 3px solid var(--rail); border-left: 0; border-bottom: 0;
+  border-top-right-radius: 1.1rem;
+}
+.branch:first-child::before { border-top: 0; border-radius: 0; }
+.branch-to { position: relative; margin: 0; padding: .1rem 0 .55rem 1.6rem; font-size: 1rem; line-height: 1.3; letter-spacing: -.01em; }
+.branch-to::before { content: ""; position: absolute; left: var(--x); top: 0; bottom: 0; width: 3px; background: var(--rail); }
+.branch-to small { display: block; font-size: .8rem; font-weight: 400; color: var(--ink-soft); }
+@media (max-width: 34rem) {
+  .branches { --gap: .75rem; }
+  .branch .track li small { display: none; }
+  .track li { font-size: .95rem; }
+}
 .card { padding: 1.15rem 1.25rem; }
 #line-note { margin-top: 1rem; }
 .card p { margin: 0 0 .6rem; }
 .card p:last-child { margin-bottom: 0; }
 code { font-size: .9em; background: var(--raised); padding: .08rem .35rem; border-radius: 6px; }
 .cta { display: inline-flex; align-items: center; text-decoration: none; }
-@media (max-width: 34rem) { .facts { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 34rem) {
+  .facts { gap: .5rem; }
+  .fact { padding: .7rem .75rem; }
+  .fact dd { font-size: 1.3rem; }
+}
 
 /* ---- Metro placeholder ---- */
 .soon { position: relative; overflow: hidden; text-align: left; padding: 2rem 1.5rem; }
