@@ -102,6 +102,25 @@ def test_nothing_to_recommend():
     assert (number, rule) == (None, "none") and "reported cancelled" in reason
 
 
+def test_comparing_just_one_train_does_not_call_it_the_only_one():
+    # `sitt-next -n 1` or `n=1`: one train is compared, others may follow soon after.
+    from sitt.config import RecommendSettings
+
+    number, rule, reason = pick(
+        [option("08:12", "09:00", crowd=5)], settings=RecommendSettings(candidates=1)
+    )
+    assert (number, rule) == ("0812", "first")
+    assert (
+        reason == "Take the 08:12 fast: arrives 09:00, the next train (only 1 compared, as asked)."
+    )
+    # With the usual list, one running train among cancelled ones is still "only".
+    number, rule, _ = pick(
+        [option("08:12", "09:00"), option("08:20", "09:10", cancelled=True)],
+        settings=RecommendSettings(candidates=2),
+    )
+    assert rule == "only"
+
+
 def test_a_single_train():
     number, rule, reason = pick([option("08:12", "09:00", crowd=5)])
     assert (number, rule) == ("0812", "only")

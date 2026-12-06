@@ -44,6 +44,17 @@ from sitt.tz import IST
 TRAIN_LEAD_MINUTES = 1
 
 
+def _positive(text: str) -> int:
+    """argparse type for -n: a whole number, at least 1 (as the web API's n=)."""
+    try:
+        value = int(text)
+    except ValueError:
+        value = 0
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"not a whole number of at least 1: {text!r}")
+    return value
+
+
 def _clock(text: str) -> time:
     try:
         hours, minutes = text.strip().replace(".", ":").split(":")
@@ -75,7 +86,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="the departure time (HH:MM) of a train you are thinking of taking",
     )
     parser.add_argument("--why", action="store_true", help="print the full explanation")
-    parser.add_argument("-n", type=int, help="how many trains to compare (default 5)")
+    parser.add_argument(
+        "-n", type=_positive, help="how many trains to compare, at least 1 (default 5)"
+    )
     parser.add_argument("--db", type=Path, help="database file (default SITT_DB_PATH)")
     parser.add_argument("--no-model", action="store_true", help="ignore any saved delay model")
     parser.add_argument(
@@ -275,7 +288,7 @@ def main(
         return 2
     recommend_settings = load_recommend_settings()
     if args.n is not None:
-        recommend_settings = replace(recommend_settings, candidates=max(1, args.n))
+        recommend_settings = replace(recommend_settings, candidates=args.n)
     when = asked_at(now or datetime.now(IST), args.at, args.date, args.train)
     data_dir = args.data_dir or Path(db_path).parent
     collected = collect_now(Path(db_path), data_dir, client) if args.collect else None

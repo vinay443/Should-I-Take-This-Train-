@@ -389,6 +389,12 @@ latent ones in the backtest; all fixed (PROGRESS.md).
 ### 58. Line-state backtest per line — [x]
 A Harbour train at CSMT or Kurla no longer counts as the main line's state (a known gap).
 
+## After v1.0: a bug hunt from the cloud (2026-12-06)
+
+### 59. Odd inputs everywhere, and rules that must always hold — [x]
+Web API, bot, command line and the recommender swept with odd inputs and invariant checks;
+two small bugs found and fixed (PROGRESS.md).
+
 ### On the user's PC, only if a working shell is available
 `mcp__remote-devices__device_bash` was blocked by a Windows update on 2026-10-12/13. If it
 works in a later session: `git pull`, `uv sync`, start `uv run sitt-web --no-browser` in the

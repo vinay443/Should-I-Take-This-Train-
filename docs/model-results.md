@@ -113,22 +113,11 @@ Share of the median model's total split gain, top ten features.
 **This section, and only this section, is about real observations.** Everything else
 on this page is synthetic. It is rewritten by `sitt-retrain`; edits here are lost.
 
-Last updated 2026-10-05 16:06 UTC.
+Last updated 2026-12-06 08:04 UTC.
 
 ### Data volume
 
-326 usable observations on 1 day(s), 2026-10-05 to 2026-10-05. 10 more were left out as suspect ([`data-quality.md`](data-quality.md)).
-
-A usable observation is a real reading with a delay, for a train in the
-timetable, at a station on its route.
-
-| Source | Usable observations |
-| --- | --- |
-| `ntes` | 326 |
-
-| Station | Usable observations | Enough to be covered? |
-| --- | --- | --- |
-| `KYN` | 326 | yes |
+No usable real observations yet.
 
 NTES, the only source collected so far, reports locals beyond Kalyan (the Titwala,
 Kasara, Badlapur and Karjat directions) and long-distance trains. It does not report
@@ -136,14 +125,14 @@ CSMT-Kalyan locals, so nothing here can speak for them.
 
 ### Readiness gates
 
-**Not enough real data yet: days with observations: 1 of 28; usable observations: 326 of 5,000; observations in the last 7 days (the test window): 326 of 500.**
+**Not enough real data yet: days with observations: 0 of 28; usable observations: 0 of 5,000; observations at the best-covered station: 0 of 300; observations in the last 7 days (the test window): 0 of 500.**
 
 | Gate | Have | Need | Met |
 | --- | --- | --- | --- |
-| Days with observations | 1 | 28 | no |
-| Usable observations | 326 | 5,000 | no |
-| Observations at the best-covered station | 326 | 300 | yes |
-| Observations in the last 7 days (the test window) | 326 | 500 | no |
+| Days with observations | 0 | 28 | no |
+| Usable observations | 0 | 5,000 | no |
+| Observations at the best-covered station | 0 | 300 | no |
+| Observations in the last 7 days (the test window) | 0 | 500 | no |
 
 No model is trained until every gate is met.
 
