@@ -40,6 +40,23 @@ line without a timetable, how to load one. The facts behind it are in `src/sitt/
 the `key` of each line is what the timetable loader writes as `--line`. The data comes
 from `/api/lines` and `/api/lines/{key}`.
 
+**Stations** (`/stations`) shows a poster for every station; a station's page
+(`/stations/DR`) puts its name in front of a slow slideshow of pictures, with its lines, how
+many trains call today, its first and last train, the next trains leaving it (scheduled
+times) and a button to plan a trip from there. The pictures are illustrations the app draws
+itself (`src/sitt/web/art.py`): three scenes per station (the line crossing the city, the
+tracks running in, the platform with the yellow station board) under a Mumbai sky picked
+from the station's code. To use real photos instead, put them in `data/photos/<CODE>/`
+next to the database (jpg, png, webp or avif); a station with photos shows those. Every
+page's header is a drawn scene too. The slideshow can be paused, and doesn't run with
+"reduce motion" set.
+
+**Motion that follows the scroll.** Where the browser supports scroll-driven animations
+(Chrome, Edge, Samsung Internet, Safari 26), the header picture sinks and the title lifts
+as you scroll, cards and trains rise into place as they come into view, and on a line's
+page each stop lights up as it scrolls past. It's all CSS (no script runs on scroll) and
+never changes text opacity; other browsers simply show everything in place.
+
 **Metro** (`/metro`) is a placeholder for now: Mumbai Metro isn't covered yet.
 
 ## What the page does
@@ -233,6 +250,7 @@ yourself. Interactive docs are at <http://127.0.0.1:8000/api/docs>.
 | `GET /api/recommend?from=KYN&to=CSMT` | The recommendation and the next trains. Optional `at=08:00`, `date=2026-10-14`, `train=08:12`, `n=8`. With no train between stations on different lines, `change` gives the journey with one change (`from`, `at`, `to`, `first_departs`, `second_departs`) |
 | `POST /api/collect` | One live collection round (NTES; Mobond only if both its switches are on) |
 | `GET /api/patterns` | Delay by hour, part of the day and direction, from real readings (the **Delay patterns** page) |
+| `GET /api/stations/{code}` | One station: name, lines, trains today, first and last train, the next departures (`time`, `day`, `train`, `type`, `line`, `toward`), and `slides`: its pictures (your photos, or the drawn scenes); 404 for an unknown code |
 | `GET /api/lines` | Every Mumbai suburban line: name, route, railway, colour, and how many trains and stations of it are loaded |
 | `GET /api/lines/{key}` | One line (`central`, `western`, `harbour`, `transharbour`, `port`, `vasai_diva`): the above plus fast/slow counts, its stations in order, and `track`: the line's shape from its trains' stops (a trunk, then a branch for each way the trains split); 404 for any other key |
 | `GET /api/reports` | The latest crowd reports |

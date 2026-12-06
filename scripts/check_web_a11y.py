@@ -92,6 +92,13 @@ def run(db: Path, axe: str) -> list[str]:
                     audit(page, axe, f"{tag} line not loaded", problems)
                     page.goto(url + "metro")
                     audit(page, axe, f"{tag} metro", problems)
+                    # Stations: the poster list, and one station with its slideshow.
+                    page.goto(url + "stations")
+                    page.wait_for_selector("#station-list:not([hidden]) .station-tile")
+                    audit(page, axe, f"{tag} stations", problems)
+                    page.goto(url + "stations/KYN")
+                    page.wait_for_selector("#station-one:not([hidden]) .departure")
+                    audit(page, axe, f"{tag} station", problems)
                     page.goto(url)
                     page.wait_for_selector("#answer:not([hidden]) .trains li")
                     page.evaluate("navigator.serviceWorker.ready")

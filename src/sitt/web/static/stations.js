@@ -1,0 +1,164 @@
+// Stations: the list (/stations) and one station's page (/stations/<code>), whose pictures
+// play as a slow slideshow behind its name. Reads /api/stations and /api/stations/<code>.
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else if (k === "colour") node.style.setProperty("--line-colour", v);
+    else node.setAttribute(k, v === true ? "" : v);
+  }
+  node.append(...children.flat().filter((c) => c != null && c !== false));
+  return node;
+}
+
+let offline = false;
+async function getJSON(url) {
+  const response = await fetch(url);
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.error || `The app answered ${response.status}.`);
+  if (response.headers.get("X-Sitt-Offline")) offline = true;
+  return body;
+}
+
+function fail(text) {
+  const message = $("message");
+  message.textContent = text;
+  message.hidden = false;
+}
+
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ---- the list ----
+
+async function showList() {
+  const [stations, lines] = await Promise.all([getJSON("/api/stations"), getJSON("/api/lines")]);
+  const colour = Object.fromEntries(lines.map((line) => [line.key, line.colour]));
+  // A station on several lines is listed once; its own line decides its dot.
+  const seen = new Set();
+  const unique = stations.filter((s) => !seen.has(s.code) && seen.add(s.code));
+  $("list-summary").textContent =
+    `${unique.length} stations. Pick one to see its next trains.` +
+    (offline ? " Not live: this is the copy kept on this device." : "");
+  const version = document.body.dataset.version; // pictures are fixed for a version
+  $("station-grid").replaceChildren(...unique.map((station) =>
+    el("li", { "data-find": `${station.name} ${station.code}`.toLowerCase() },
+      el("a", { class: "station-tile", href: `/stations/${encodeURIComponent(station.code)}`, colour: colour[station.line] || null },
+        // The city scene: no station board for the name to sit on.
+        el("img", { src: `/art/station/${encodeURIComponent(station.code)}/1.svg?v=${version}`, alt: "", loading: "lazy", decoding: "async" }),
+        el("span", { class: "tile-name", text: station.name }),
+        el("span", { class: "tile-code" }, el("span", { class: "dot", "aria-hidden": "true" }), station.code)))));
+  $("station-list").hidden = false;
+
+  $("station-filter").addEventListener("input", (event) => {
+    const query = event.target.value.trim().toLowerCase();
+    let shown = 0;
+    for (const item of $("station-grid").children) {
+      const match = !query || item.dataset.find.includes(query);
+      item.hidden = !match;
+      shown += match;
+    }
+    $("no-match").hidden = shown > 0;
+  });
+}
+
+// ---- one station ----
+
+function slideshow(urls, drawn, name) {
+  const holder = $("slides");
+  const slides = urls.map((url, i) => {
+    const img = el("img", { src: url, alt: i === 0 ? `Picture of ${name}` : "", class: i === 0 ? "slide on" : "slide", decoding: "async", loading: i === 0 ? "eager" : "lazy" });
+    // A photo that won't load (empty or broken file) gives way to a drawing.
+    img.addEventListener("error", () => { if (!drawn.includes(img.getAttribute("src"))) img.src = drawn[i % drawn.length]; }, { once: true });
+    return img;
+  });
+  holder.replaceChildren(...slides);
+  if (slides.length < 2) return;
+
+  const dots = urls.map((_, i) => el("i", { class: i === 0 ? "on" : null }));
+  $("slide-dots").replaceChildren(...dots);
+  $("slide-controls").hidden = false;
+  let index = 0;
+  let paused = reduceMotion; // with reduced motion the first picture simply stays
+  const button = $("slide-pause");
+  const label = () => {
+    button.textContent = paused ? "Play pictures" : "Pause pictures";
+    button.setAttribute("aria-pressed", String(paused));
+  };
+  label();
+  button.addEventListener("click", () => { paused = !paused; label(); });
+  setInterval(() => {
+    if (paused || document.hidden) return; // nothing changes in a background tab
+    slides[index].classList.remove("on");
+    dots[index].classList.remove("on");
+    index = (index + 1) % slides.length;
+    slides[index].classList.add("on");
+    dots[index].classList.add("on");
+  }, 6000);
+}
+
+function fact(label, value) {
+  return el("div", { class: "fact" }, el("dt", { text: label }), el("dd", { text: value }));
+}
+
+async function showStation(code) {
+  const station = await getJSON(`/api/stations/${encodeURIComponent(code)}`);
+  document.title = `${station.name} · Should I take this train?`;
+  $("list-hero").hidden = true;
+  $("poster").hidden = false;
+  $("station-name").textContent = station.name;
+  $("station-code").textContent = station.code;
+  $("poster-lines").replaceChildren(...station.lines.map((line) =>
+    el("a", { class: "line-chip", href: `/lines/${line.key}`, colour: line.colour },
+      el("span", { class: "dot", "aria-hidden": "true" }), line.name)));
+  slideshow(station.slides, station.drawn || [], station.name);
+
+  const [first, last] = station.first_last || ["–", "–"];
+  $("station-facts").replaceChildren(
+    fact("Trains today", station.trains_today.toLocaleString("en-IN")),
+    fact("First train", first),
+    fact("Last train", last));
+  $("plan-from").href = `/?from=${encodeURIComponent(station.code)}`;
+
+  const list = $("departures");
+  if (station.departures.length) {
+    list.replaceChildren(...station.departures.map((d) =>
+      el("li", { class: "departure" },
+        el("span", { class: "d-time" }, d.time, d.day === "tomorrow" ? el("small", { text: "tomorrow" }) : null),
+        el("span", { class: d.type === "fast" ? "t-kind fast" : "t-kind" },
+          el("span", { "aria-hidden": "true", text: d.type === "fast" ? "F" : "S" }),
+          el("span", { class: "sr-only", text: d.type })),
+        el("span", { class: "d-toward" }, el("strong", { text: d.toward }),
+          // The train's name, when it says more than where it's going.
+          d.train !== d.toward ? el("small", { text: d.train }) : null))));
+  } else {
+    list.replaceChildren(el("li", { class: "departure empty", text: "No trains leave from here in the loaded timetable." }));
+  }
+  if (offline) {
+    // A kept copy can be old: say when it's from, and leave out trains that have gone.
+    const [day, time] = station.as_of.split(" ");
+    $("next-note").textContent = `Not live: the app on your PC can't be reached, so this is the copy kept on this device from ${time} on ${day}.`;
+    const now = new Date();
+    const today = now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+    const clock = now.toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" });
+    if (day === today) {
+      for (const item of [...list.children]) {
+        const shown = item.querySelector(".d-time");
+        if (shown && !shown.querySelector("small") && shown.firstChild.textContent < clock) item.remove();
+      }
+    }
+  }
+  $("station-one").hidden = false;
+}
+
+const parts = location.pathname.split("/").filter(Boolean); // ["stations"] or ["stations", code]
+(parts.length > 1 ? showStation(decodeURIComponent(parts[1])) : showList()).catch((error) => {
+  fail(navigator.onLine === false || error instanceof TypeError
+    ? "Can't reach the app on your PC right now. Stations come back as soon as it's running."
+    : error.message);
+});

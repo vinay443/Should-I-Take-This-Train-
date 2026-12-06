@@ -24,9 +24,11 @@ waits a few seconds and then answers 503 "busy, try again".
 """
 
 import contextlib
+import functools
 import hashlib
 import json
 import logging
+import re
 import threading
 from collections.abc import Iterator
 from dataclasses import replace
@@ -42,6 +44,7 @@ from pydantic import BaseModel, Field
 
 from sitt import lines as mumbai_lines
 from sitt import matching, next_cli, patterns
+from sitt import station_page as station_info
 from sitt.bot.formatting import trip_tags
 from sitt.bot.parsing import parse_time
 from sitt.bot.schedule import ScheduleError, find_station
@@ -53,6 +56,7 @@ from sitt.ingest.timetable import STATION_LIST_ORDER
 from sitt.models.crowding import CROWD_LABELS
 from sitt.recommend import LEVEL_TIMETABLE, Option, Recommendation, explain, recommend
 from sitt.tz import IST
+from sitt.web import art
 from sitt.web.shell import rail
 
 STATIC = Path(__file__).parent / "static"
@@ -276,6 +280,76 @@ def create_app(
             raise HTTPException(404, f"No Mumbai line called {key!r}.")
         return detail
 
+    photos = batches / "photos"
+
+    def photos_for(code: str) -> list[str]:
+        """Photos you put in data/photos/<CODE>/ (jpg, png, webp, avif), sorted by name.
+
+        `code` must be a station code from the database (letters and digits only), and the
+        folder must really be inside data/photos: an address can never point anywhere else
+        on the PC (no "..", no "C:\\...", no links)."""
+        if not STATION_CODE.fullmatch(code):
+            return []
+        root = photos.resolve()
+        folder = (photos / code).resolve()
+        if folder.parent != root or not folder.is_dir():
+            return []
+        return sorted(
+            f.name
+            for f in folder.iterdir()
+            if f.is_file() and not f.is_symlink() and f.suffix.lower() in PHOTO_TYPES
+        )
+
+    def station_code(code: str) -> str | None:
+        """The station's code as the database has it, or None if there's no such station."""
+        with read() as con:
+            row = con.execute(
+                "SELECT code FROM stations WHERE upper(code) = upper(?)", [code]
+            ).fetchone()
+        return row[0] if row else None
+
+    @app.get("/api/stations/{code}")
+    def station_data(code: str) -> dict:
+        with read() as con:
+            detail = station_info.station_detail(con, code, clock().replace(tzinfo=None))
+        if detail is None:
+            raise HTTPException(404, f"No station with the code {code!r}.")
+        own = photos_for(detail["code"])
+        # The city first: the platform scene's board would repeat the name in the title.
+        drawn = [f"/art/station/{detail['code']}/{n}.svg?v={version}" for n in (1, 2, 0)]
+        detail["photos"] = bool(own)
+        detail["slides"] = [f"/photos/{detail['code']}/{name}" for name in own] or drawn
+        detail["drawn"] = drawn  # shown in place of a photo that won't load
+        return detail
+
+    @app.get("/photos/{code}/{name}", include_in_schema=False)
+    def station_photo(code: str, name: str) -> FileResponse:
+        known = station_code(code) if STATION_CODE.fullmatch(code) else None
+        # Only files actually in a known station's own folder.
+        if known is None or name not in photos_for(known):
+            raise HTTPException(404, "No such photo.")
+        return FileResponse(photos / known / name, headers={"Cache-Control": "max-age=86400"})
+
+    @app.get("/art/station/{code}/{scene}.svg", include_in_schema=False)
+    def station_art(code: str, scene: int) -> Response:
+        if scene not in range(len(art.SCENES)):
+            raise HTTPException(404, "No such picture.")
+        with read() as con:
+            row = con.execute(
+                "SELECT code, name FROM stations WHERE upper(code) = upper(?)", [code]
+            ).fetchone()
+        if row is None:
+            raise HTTPException(404, f"No station with the code {code!r}.")
+        return Response(
+            _station_svg(row[0], row[1], scene), media_type="image/svg+xml", headers=ART_CACHE
+        )
+
+    @app.get("/art/hero/{key}.svg", include_in_schema=False)
+    def hero_art(key: str) -> Response:
+        if key not in HERO_KEYS:
+            raise HTTPException(404, "No such picture.")
+        return Response(art.hero_scene(key), media_type="image/svg+xml", headers=ART_CACHE)
+
     @app.get("/api/recommend")
     def recommend_route(
         origin: str = Query(alias="from", min_length=1),
@@ -448,6 +522,7 @@ def create_app(
     # Worked out once, when the app starts: restart it after changing the page.
     version = static_version()
     pages = {path: page_html(name, version, path) for path, name in PAGE_FILES.items()}
+    station_html = page_html("stations.html", version, "/stations/")
 
     def page(path: str) -> HTMLResponse:
         return HTMLResponse(pages[path], headers={"Cache-Control": "no-cache"})
@@ -469,6 +544,15 @@ def create_app(
         if f"/lines/{key}" not in pages:
             raise HTTPException(404, f"No Mumbai line called {key!r}.")
         return page(f"/lines/{key}")
+
+    @app.get("/stations", include_in_schema=False)
+    def stations_page() -> HTMLResponse:
+        return page("/stations")
+
+    @app.get("/stations/{code}", include_in_schema=False)
+    def station_page(code: str) -> HTMLResponse:
+        # One page for every station: its script reads the code from the address.
+        return HTMLResponse(station_html, headers={"Cache-Control": "no-cache"})
 
     @app.get("/metro", include_in_schema=False)
     def metro_page() -> HTMLResponse:
@@ -500,10 +584,30 @@ PAGE_FILES = {
     "/patterns": "patterns.html",
     "/lines": "lines.html",
     **{f"/lines/{line.key}": "lines.html" for line in mumbai_lines.LINES},
+    "/stations": "stations.html",
     "/metro": "metro.html",
 }
+STATION_CODE = re.compile(r"[A-Za-z0-9]{1,8}")
+PHOTO_TYPES = {".jpg", ".jpeg", ".png", ".webp", ".avif"}
+HERO_KEYS = ("trip", "stations", "patterns", "lines", "metro")  # a header picture per page
+# Pictures are drawn from code and fixed for a version: browsers may keep them a day.
+ART_CACHE = {"Cache-Control": "public, max-age=86400"}
+
+
+@functools.lru_cache(maxsize=256)
+def _station_svg(code: str, name: str, scene: int) -> str:
+    return art.station_scene(code, name, scene)
+
+
 SHELL_PAGES = tuple(PAGE_FILES)
-VERSIONED = ("/static/styles.css", "/static/app.js", "/static/patterns.js", "/static/lines.js")
+VERSIONED = (
+    "/static/styles.css",
+    "/static/app.js",
+    "/static/patterns.js",
+    "/static/lines.js",
+    "/static/stations.js",
+    *(f"/art/hero/{key}.svg" for key in HERO_KEYS),
+)
 
 
 def _undoable(source: str, reported_at: datetime, now: datetime) -> bool:
@@ -524,6 +628,7 @@ def static_version() -> str:
     # The navigation written into every page comes from code, not a static file: renaming
     # or recolouring a line must still give phones a new worker and fresh pages.
     digest.update(rail("/").encode())
+    digest.update(Path(art.__file__).read_bytes())  # the pictures are drawn by code too
     return digest.hexdigest()[:12]
 
 
@@ -533,7 +638,7 @@ def page_html(name: str, version: str, path: str = "/") -> str:
     html = (STATIC / name).read_text("utf-8").replace("<!--rail-->", rail(path))
     for url in VERSIONED:
         html = html.replace(f'"{url}"', f'"{url}?v={version}"')
-    return html
+    return html.replace("__VERSION__", version)
 
 
 def shell_files(version: str = "") -> list[str]:

@@ -406,6 +406,11 @@ bar on every page, Local railways pages for every Mumbai line, Metro placeholder
 A line's page shows its trunk and forks (Harbour at Vadala Road, Central at Kalyan), worked
 out from the trains' stops, instead of one straight list.
 
+### 62. Colour, station pages, scroll motion — [x]
+Vibrant palette (pink, yellow, cobalt, orange, teal), drawn poster headers, a page per
+station with a slideshow of drawn scenes (or your photos), scroll-driven motion, phone
+pass (PROGRESS.md, docs/web.md).
+
 ### On the user's PC, only if a working shell is available
 `mcp__remote-devices__device_bash` was blocked by a Windows update on 2026-10-12/13. If it
 works in a later session: `git pull`, `uv sync`, start `uv run sitt-web --no-browser` in the

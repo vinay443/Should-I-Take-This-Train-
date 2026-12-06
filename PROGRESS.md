@@ -18,6 +18,52 @@ runs and a real delay model at 28 days follow by themselves), the Harbour UP PDF
 26b), the 2027 holidays once Maharashtra publishes them (item 5; checked 3 December: not
 yet), and Mobond's permission.
 
+## 2026-12-06 (night)
+
+### Item 62: more colour, station pages with pictures, motion that follows the scroll (asked for)
+- **Colour:** the GTA VI-style palette now shows: the main buttons are a pink-to-orange-to-
+  yellow gradient, chosen options turn station-board yellow, numbers come in pink, yellow
+  and teal, line cards are tinted with their line's colour, and the background glow mixes
+  pink, cobalt and gold. Each page has a poster header: a drawn Mumbai scene (skyline, sun,
+  palms, a local train) behind a big title, in a different sky per page.
+- **Stations:** a new tab. `/stations` is a grid of posters, one per station, with a search
+  box. A station's page (`/stations/<code>`) is a full-height poster: the station's name in
+  front of a slideshow of three drawn scenes (the line crossing the city, the tracks
+  running in with a train's headlight, the platform with the yellow station board carrying
+  its name), each under one of five Mumbai skies (dusk, golden hour, night, monsoon blue,
+  dawn) picked from its code. Below: its lines, trains today, first and last train, the
+  next trains leaving it, and "Plan a trip from here". Station names on a line page link
+  to it. Pictures are drawn by the app (`sitt.web.art`, 6-14 KB each): photos couldn't be
+  fetched from this workspace, and drawing them keeps the app free and offline. To use
+  real photos, drop them in `data/photos/<CODE>/` on the PC.
+- **Motion tied to scrolling** (CSS scroll-driven animations, no script on scroll): headers
+  sink and titles lift as you scroll, cards, trains and stations rise into place as they
+  enter, and line stops light up one by one as they scroll past. Text opacity never
+  changes. The slideshow drifts slowly (Ken Burns) and has a pause button; with "reduce
+  motion" nothing moves.
+- **Phones:** five-tab bar (Trip, Stations, Patterns, Lines, Metro), posters fill the
+  width, two posters per row, no sideways scrolling at 360 or 390 px on any page.
+- Offline: station pages, their data and pictures are kept once seen; page headers are kept
+  with the pages.
+- Checked: lint, format, all tests (new: `tests/test_station_page.py`,
+  `tests/web/test_art.py`, station API, pictures, own photos replacing drawings, no path
+  tricks); offline check (a station opened before still shows its trains and picture,
+  marked not live), patterns check, accessibility check now also covering the station list
+  and a station page: no violations; screenshots at 390 and 1280 px, light and dark, and at
+  several scroll positions.
+- A cold review found two real bugs and some smaller ones, all fixed with tests that fail
+  on the old code. **Photos:** a crafted address (`/photos/%2e%2e/...`, or a Windows path
+  in the station part) could read image files outside `data/photos`; now only a known
+  station's own folder inside `data/photos` is ever read, and links are ignored.
+  **Next trains after midnight:** at 00:05 the list skipped the 00:13-00:40 trains and
+  checked the wrong day's running days; departures are now worked out per service day as
+  real times. Also: a quote in a station name can't break out of a picture's label; list
+  tiles use the city scene so names never sit on the yellow board, and the poster's
+  shading starts higher; screen readers hear "fast"/"slow"; a station never opened before
+  still opens offline; a kept copy says when it's from and drops trains that have gone; a
+  photo that won't load gives way to a drawing; with reduced motion the line tracks keep
+  their full colour.
+
 ## 2026-12-06 (evening)
 
 ### Item 61: line pages draw the branches (asked for)

@@ -19,6 +19,8 @@ _ICONS = {
     "patterns": '<path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/>',
     "lines": '<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.6"/>'
     '<circle cx="15" cy="12" r="1.6"/><circle cx="7" cy="17" r="1.6"/>',
+    "stations": '<path d="M3 10.5 12 4l9 6.5"/><path d="M5.5 10v9.5h13V10"/>'
+    '<rect x="8" y="12.5" width="8" height="3.5" rx="1"/><path d="M10.5 19.5v-2h3v2"/>',
     "metro": '<rect x="5" y="3.5" width="14" height="14" rx="4"/><path d="M5 11h14"/>'
     '<circle cx="9" cy="14.5" r="1"/><circle cx="15" cy="14.5" r="1"/>'
     '<path d="m8 21 2-3.5M16 21l-2-3.5"/>',
@@ -26,6 +28,7 @@ _ICONS = {
 
 TABS = (
     ("/", "trip", "Trip", ""),
+    ("/stations", "stations", "Stations", ""),
     ("/patterns", "patterns", "Patterns", ""),
     ("/lines", "lines", "Lines", "rail-only-phone"),
     ("/metro", "metro", "Metro", ""),
@@ -47,14 +50,17 @@ def _current(href: str, path: str) -> str:
 def rail(path: str) -> str:
     """The navigation for the page at `path`, with that page marked as the current one."""
     in_lines = path == "/lines" or path.startswith("/lines/")
+    in_stations = path.startswith("/stations/")
     tabs = ""
     for href, icon, label, cls in TABS:
-        # A line's own page keeps the Lines tab lit on a phone, where the sidebar list is hidden.
-        classes = " ".join(c for c in (cls, "near" if href == "/lines" and in_lines else "") if c)
+        # A line's own page keeps the Lines tab lit on a phone, where the sidebar list is
+        # hidden; a station's page keeps the Stations tab lit.
+        near = (href == "/lines" and in_lines) or (href == "/stations" and in_stations)
+        classes = " ".join(c for c in (cls, "near" if near else "") if c)
         attr = f' class="{classes}"' if classes else ""
         # On a line's page the Lines tab (shown on phones only) says it leads to the
         # current section, as the hidden sidebar link to that line can't.
-        current = ' aria-current="true"' if "near" in classes and path != "/lines" else ""
+        current = ' aria-current="true"' if near and path not in ("/lines", "/stations") else ""
         tabs += (
             f'<li{attr}><a href="{href}"{_current(href, path) or current}>'
             f"{_icon(icon)}<span>{label}</span></a></li>"
