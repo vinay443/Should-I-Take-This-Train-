@@ -1,0 +1,844 @@
+{
+ "_about": "Real photos of each station from Wikimedia Commons, picked by hand (looked at, not guessed): one by day and, where Commons has one, one by night. Shown on the station pages with this credit. Thansit (THS) and Umbermali (OMB) have no usable photo on Commons yet.",
+ "stations": {
+  "CSMT": {
+   "day": {
+    "file": "Chatrapati Shivaji Maharaj terminus. Mumbai. Maharashtra.jpg",
+    "width": 4608,
+    "author": "Samratvikas",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   "night": {
+    "file": "Chhatrapati Shivaji Maharaj Terminus at night, Mumbai, Maharashtra, India (2016) 1.jpg",
+    "width": 4928,
+    "author": "Mintu500px",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "MSD": {
+   "day": {
+    "file": "Mumbai 03-2016 61 Masjid station.jpg",
+    "width": 5273,
+    "author": "A.Savin",
+    "licence": "FAL",
+    "licence_url": "http://artlibre.org/licence/lal/en"
+   }
+  },
+  "SNRD": {
+   "day": {
+    "file": "Mumbai 03-2016 60 Sandhurst Road station.jpg",
+    "width": 5472,
+    "author": "A.Savin",
+    "licence": "FAL",
+    "licence_url": "http://artlibre.org/licence/lal/en"
+   },
+   "night": {
+    "file": "Sandhurst Road Station (3995037364).jpg",
+    "width": 4000,
+    "author": "urbzoo",
+    "licence": "CC BY 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by/2.0"
+   }
+  },
+  "BY": {
+   "day": {
+    "file": "Byculla station.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "CHG": {
+   "day": {
+    "file": "Mumbai 03-2016 113 Chinchpokli station.jpg",
+    "width": 4651,
+    "author": "A.Savin",
+    "licence": "FAL",
+    "licence_url": "http://artlibre.org/licence/lal/en"
+   }
+  },
+  "CRD": {
+   "day": {
+    "file": "Currey road main.jpg",
+    "width": 4224,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "PR": {
+   "day": {
+    "file": "Mumbai 03-2016 85 Parel station.jpg",
+    "width": 4751,
+    "author": "A.Savin",
+    "licence": "FAL",
+    "licence_url": "http://artlibre.org/licence/lal/en"
+   }
+  },
+  "DR": {
+   "day": {
+    "file": "Mumbai 03-2016 78 Dadar station.jpg",
+    "width": 4268,
+    "author": "A.Savin",
+    "licence": "FAL",
+    "licence_url": "http://artlibre.org/licence/lal/en"
+   },
+   "night": {
+    "file": "Platform No1, . Dadar Western Railway, Mumbai - panoramio.jpg",
+    "width": 5472,
+    "author": "Udaykumar PR",
+    "licence": "CC BY 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by/3.0"
+   }
+  },
+  "MTN": {
+   "day": {
+    "file": "Matunga Station, Central Line.jpg",
+    "width": 4000,
+    "author": "Pratishkhedekar",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "SION": {
+   "day": {
+    "file": "Sion Stationː Northward view from FoB 1.jpg",
+    "width": 4080,
+    "author": "Historical Trains",
+    "licence": "CC0",
+    "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+   }
+  },
+  "VVH": {
+   "day": {
+    "file": "Vidyavihar railway station platform.jpg",
+    "width": 2048,
+    "author": "Karthikndr",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "CLA": {
+   "day": {
+    "file": "Kurla Harbour Line.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   "night": {
+    "file": "Kurla Station Passenger Information Display.jpg",
+    "width": 1040,
+    "author": "Wireman27",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "GC": {
+   "day": {
+    "file": "Ghatkopar railway station from above 04.jpg",
+    "width": 4000,
+    "author": "Pratishkhedekar",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "VK": {
+   "day": {
+    "file": "Vikhroli Railway Station - panoramio (26).jpg",
+    "width": 2839,
+    "author": "Udaykumar PR",
+    "licence": "CC BY 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by/3.0"
+   }
+  },
+  "KJRD": {
+   "day": {
+    "file": "MumbaiLocalTrainUncropped.jpg",
+    "width": 3072,
+    "author": "Arne Hückelheim",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "BND": {
+   "day": {
+    "file": "Bhandup stationboard.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "NHU": {
+   "day": {
+    "file": "Nahur railway station - platformboard.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "MLND": {
+   "day": {
+    "file": "Mulund Railway Station - panoramio.jpg",
+    "width": 1600,
+    "author": "Saurabh Shetty",
+    "licence": "CC BY 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by/3.0"
+   }
+  },
+  "TNA": {
+   "day": {
+    "file": "Crowded Thane station on 31 Dec 2012 02.jpg",
+    "width": 2592,
+    "author": "Dharmadhyaksha",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "KLVA": {
+   "day": {
+    "file": "Kalva railway station - Overview.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "MBQ": {
+   "day": {
+    "file": "Mumbra Rly Stn. - panoramio (1).jpg",
+    "width": 4592,
+    "author": "Udaykumar PR",
+    "licence": "CC BY 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by/3.0"
+   }
+  },
+  "DIVA": {
+   "day": {
+    "file": "Diva junction station main line - panoramio.jpg",
+    "width": 2048,
+    "author": "Rahul Rajbhar",
+    "licence": "CC BY 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by/3.0"
+   }
+  },
+  "KOPR": {
+   "day": {
+    "file": "Kopar railway station - View of Central Railway main line from Upper Kopar.jpg",
+    "width": 4224,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "DI": {
+   "day": {
+    "file": "Dombivli railway station - Platformboard.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "THK": {
+   "day": {
+    "file": "Thakurli railway station.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "KYN": {
+   "day": {
+    "file": "Kachore Gaon, Kalyan, Maharashtra, India - panoramio.jpg",
+    "width": 5346,
+    "author": "Udaykumar PR",
+    "licence": "CC BY 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by/3.0"
+   },
+   "night": {
+    "file": "Crowd outside Kalyan Junction..jpg",
+    "width": 4000,
+    "author": "25 Cents FC",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "SHAD": {
+   "day": {
+    "file": "Shahad railway station - Platform board.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   "night": {
+    "file": "Shahad near Bombay - panoramio.jpg",
+    "width": 3264,
+    "author": "Camaal Mustafa Sikander",
+    "licence": "CC BY 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by/3.0"
+   }
+  },
+  "ABY": {
+   "day": {
+    "file": "Ambivli railway station - Station board.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "TLA": {
+   "day": {
+    "file": "Titwala Railway station 2.jpg",
+    "width": 8160,
+    "author": "Historical Trains",
+    "licence": "CC0",
+    "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+   }
+  },
+  "KDV": {
+   "day": {
+    "file": "Khadavli railway station - Station board.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "VSD": {
+   "day": {
+    "file": "Vasind (3751215107).jpg",
+    "width": 4000,
+    "author": "urbzoo",
+    "licence": "CC BY 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by/2.0"
+   }
+  },
+  "ASO": {
+   "day": {
+    "file": "Asangaon railway station.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "ATG": {
+   "day": {
+    "file": "Atgaon railway station stationboard.jpg",
+    "width": 3264,
+    "author": "Feroze Ahmad 2",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "KE": {
+   "day": {
+    "file": "Khardi railway station - Stationboard.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "KSRA": {
+   "day": {
+    "file": "Kasara railway station - Stationboard.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   "night": {
+    "file": "Kasara Railway Station (2).JPG",
+    "width": 3648,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "VLDI": {
+   "day": {
+    "file": "Vithal Vadi railway station.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "ULNR": {
+   "day": {
+    "file": "Ulhasnagar Railway station 2000.jpg",
+    "width": 2048,
+    "author": "Usepowersaver",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "ABH": {
+   "day": {
+    "file": "Ambernath railway station - Overview.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "BUD": {
+   "day": {
+    "file": "Rooftop of Badlapur railway station.jpg",
+    "width": 3072,
+    "author": "Feroze Ahmad 2",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "VGI": {
+   "day": {
+    "file": "Vangani railway station - Station board.jpg",
+    "width": 4224,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "SHLU": {
+   "day": {
+    "file": "Shelu railway station - Platform.jpg",
+    "width": 4224,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "NRL": {
+   "day": {
+    "file": "Neral Junction Railway Station.JPG",
+    "width": 3927,
+    "author": "Ir karthik 27",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "BVS": {
+   "day": {
+    "file": "Bhivpuri Road railway station - Station board.jpg",
+    "width": 4224,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "KJT": {
+   "day": {
+    "file": "Karjat railway station - dead end platform 3.jpg",
+    "width": 4224,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   "night": {
+    "file": "Karjat Station.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "PDI": {
+   "day": {
+    "file": "Palasdhari Station - panoramio.jpg",
+    "width": 1600,
+    "author": "Deepak Patil",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "KLY": {
+   "day": {
+    "file": "Kelavli railway station - Station board.jpg",
+    "width": 4224,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "DLV": {
+   "day": {
+    "file": "Dolavli railway station - Station board.jpg",
+    "width": 4224,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "LWJ": {
+   "day": {
+    "file": "Lowjee railway station - Station board.jpg",
+    "width": 4224,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "KHPI": {
+   "day": {
+    "file": "Khopoli railway station - 2.jpg",
+    "width": 4224,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "DKRD": {
+   "day": {
+    "file": "Mumbai 03-2016 59 Dockyard Road station.jpg",
+    "width": 4679,
+    "author": "A.Savin",
+    "licence": "FAL",
+    "licence_url": "http://artlibre.org/licence/lal/en"
+   }
+  },
+  "RRD": {
+   "day": {
+    "file": "Reay Road.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "CTGN": {
+   "day": {
+    "file": "Mumbai 03-2016 58 Cotton Green station.jpg",
+    "width": 4475,
+    "author": "A.Savin",
+    "licence": "FAL",
+    "licence_url": "http://artlibre.org/licence/lal/en"
+   }
+  },
+  "SVE": {
+   "day": {
+    "file": "Mumbai 03-2016 57 Sewri station.jpg",
+    "width": 4864,
+    "author": "A.Savin",
+    "licence": "FAL",
+    "licence_url": "http://artlibre.org/licence/lal/en"
+   }
+  },
+  "VDLR": {
+   "day": {
+    "file": "Mumbai 03-2016 55 Vadala Road station.jpg",
+    "width": 5073,
+    "author": "A.Savin",
+    "licence": "FAL",
+    "licence_url": "http://artlibre.org/licence/lal/en"
+   }
+  },
+  "GTBN": {
+   "day": {
+    "file": "GTB - stationboard.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   "night": {
+    "file": "Gtb nagar.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "CHF": {
+   "day": {
+    "file": "Chunabhatti railway station.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "TKNG": {
+   "day": {
+    "file": "Tilak Nagar Station, Mumbai.jpg",
+    "width": 1600,
+    "author": "Syvivek",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   "night": {
+    "file": "Tilak nagar (2).jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "CMBR": {
+   "day": {
+    "file": "Chembur Railway Station - panoramio (7).jpg",
+    "width": 2048,
+    "author": "Udaykumar PR",
+    "licence": "CC BY 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by/3.0"
+   }
+  },
+  "GV": {
+   "day": {
+    "file": "Govandi Gaonthan, Samrat Ashok Nagar, Govandi East, Mumbai, Maharashtra 400088, India - panoramio.jpg",
+    "width": 2048,
+    "author": "Udaykumar PR",
+    "licence": "CC BY 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by/3.0"
+   }
+  },
+  "MNKD": {
+   "day": {
+    "file": "Mankhurd Railway Station.JPG",
+    "width": 3648,
+    "author": "Karthik Nadar",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "VSH": {
+   "day": {
+    "file": "Vashi railway station aerial view, 2016.JPG",
+    "width": 4928,
+    "author": "Karthik Nadar",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   "night": {
+    "file": "Vashi Railway station.jpg",
+    "width": 4096,
+    "author": "This Now",
+    "licence": "CC BY 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by/4.0"
+   }
+  },
+  "SNCR": {
+   "day": {
+    "file": "Sanpada Station.jpg",
+    "width": 4608,
+    "author": "Punit Rajpal",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "JNJ": {
+   "day": {
+    "file": "Juinagar station - Stationboard.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "NEU": {
+   "day": {
+    "file": "Nerul railway station.jpg",
+    "width": 4096,
+    "author": "This Now",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "SWDK": {
+   "day": {
+    "file": "IMG 20180102 103657173 HDR.jpg",
+    "width": 4160,
+    "author": "Merimumbai",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "BEPR": {
+   "day": {
+    "file": "Navi Mumbai India.jpg",
+    "width": 2048,
+    "author": "Nikkul (English Wikipedia)",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0"
+   },
+   "night": {
+    "file": "CBD Belapur - platformboard.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "KHAG": {
+   "day": {
+    "file": "Kharghar Railway Station.jpg",
+    "width": 2048,
+    "author": "Shailendra Kamath",
+    "licence": "CC0",
+    "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+   }
+  },
+  "MANR": {
+   "day": {
+    "file": "Mansarovar station - Platform.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "KNDS": {
+   "day": {
+    "file": "Khandeshwar Station.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "PNVL": {
+   "day": {
+    "file": "Konkan Railway - views from train on a Monsoon Season (12).JPG",
+    "width": 2592,
+    "author": "Vinayaraj",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   "night": {
+    "file": "Panvel railway station - panoramio.jpg",
+    "width": 4496,
+    "author": "अशोक सोयंके",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "KCE": {
+   "day": {
+    "file": "Mumbai 03-2016 54 Kings Circle station.jpg",
+    "width": 4530,
+    "author": "A.Savin",
+    "licence": "FAL",
+    "licence_url": "http://artlibre.org/licence/lal/en"
+   }
+  },
+  "MM": {
+   "day": {
+    "file": "Mumbai 03-2016 47 Mahim Junction.jpg",
+    "width": 5354,
+    "author": "A.Savin",
+    "licence": "FAL",
+    "licence_url": "http://artlibre.org/licence/lal/en"
+   }
+  },
+  "BA": {
+   "day": {
+    "file": "Bandra Stationː View of the façade.jpg",
+    "width": 8160,
+    "author": "Historical Trains",
+    "licence": "CC0",
+    "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+   },
+   "night": {
+    "file": "Bandra Station.jpg",
+    "width": 1632,
+    "author": "Rakesh Krishna Kumar",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0"
+   }
+  },
+  "KHAR": {
+   "day": {
+    "file": "Mumbai 03-2016 06 Khar Road station.jpg",
+    "width": 4427,
+    "author": "A.Savin",
+    "licence": "FAL",
+    "licence_url": "http://artlibre.org/licence/lal/en"
+   }
+  },
+  "STC": {
+   "day": {
+    "file": "Mumbai 03-2016 03 Santacruz station.jpg",
+    "width": 4397,
+    "author": "A.Savin",
+    "licence": "FAL",
+    "licence_url": "http://artlibre.org/licence/lal/en"
+   }
+  },
+  "VLP": {
+   "day": {
+    "file": "Mumbai 03-2016 01 Vile Parle station.jpg",
+    "width": 4488,
+    "author": "A.Savin",
+    "licence": "FAL",
+    "licence_url": "http://artlibre.org/licence/lal/en"
+   },
+   "night": {
+    "file": "Aerial View of Vile Parle Station.JPG",
+    "width": 4288,
+    "author": "Srinivasan V",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  },
+  "ADH": {
+   "day": {
+    "file": "Andheri railway station.jpg",
+    "width": 4000,
+    "author": "Suraj Digrase",
+    "licence": "CC0",
+    "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+   },
+   "night": {
+    "file": "Andheri station at night.jpg",
+    "width": 1024,
+    "author": "Slaask",
+    "licence": "CC BY-SA 2.5",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.5"
+   }
+  },
+  "JOS": {
+   "day": {
+    "file": "Jogeshwari railway stationː View from FoB.jpg",
+    "width": 4080,
+    "author": "Historical Trains",
+    "licence": "CC0",
+    "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+   }
+  },
+  "RMAR": {
+   "day": {
+    "file": "Ram Mandir Station.jpg",
+    "width": 4224,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  },
+  "GMN": {
+   "day": {
+    "file": "Harbour Line station under construction at Goregaon.jpg",
+    "width": 2592,
+    "author": "Superfast1111",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   "night": {
+    "file": "Goregaon railway station deserted at 0122 in the morning.jpg",
+    "width": 1632,
+    "author": "Rakesh from Bangalore",
+    "licence": "CC BY-SA 2.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0"
+   }
+  }
+ }
+}

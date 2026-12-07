@@ -69,7 +69,9 @@ async function showList() {
 
 // ---- one station ----
 
-function showCredit(credit) {
+let tints = [];
+
+function showCredit(credit, tinted = false) {
   const line = $("photo-credit");
   if (!credit) { line.hidden = true; return; }
   // Commons photos are free to use with the photographer, the licence (linked) and the
@@ -78,18 +80,28 @@ function showCredit(credit) {
     ? el("a", { href: credit.licence_url, rel: "noopener", target: "_blank", text: credit.licence })
     : credit.licence || "";
   line.replaceChildren("Photo: ", credit.author || "unknown", ", ", licence, ", ",
-    el("a", { href: credit.page, rel: "noopener", target: "_blank", text: "Wikimedia Commons" }));
+    el("a", { href: credit.page, rel: "noopener", target: "_blank", text: "Wikimedia Commons" }),
+    // No real night photo of this station yet: its day photo, darkened for the evening.
+    tinted ? " (day photo, night tint)" : "");
   line.hidden = false;
 }
 
-function slideshow(urls, drawn, name, credits = []) {
+function slideshow(urls, drawn, name, credits = [], srcsets = [], tinted = []) {
   const holder = $("slides");
-  showCredit(credits[0]);
+  tints = tinted;
+  showCredit(credits[0], tints[0]);
   const slides = urls.map((url, i) => {
-    const img = el("img", { src: url, alt: i === 0 ? `Picture of ${name}` : "", class: i === 0 ? "slide on" : "slide", decoding: "async", loading: i === 0 ? "eager" : "lazy" });
-    // A photo that won't load (empty or broken file) gives way to a drawing.
+    const img = el("img", {
+      src: url, srcset: srcsets[i] || null, sizes: srcsets[i] ? "100vw" : null,
+      alt: i === 0 ? `Picture of ${name}` : "",
+      class: ["slide", i === 0 ? "on" : "", tinted[i] ? "tint" : ""].filter(Boolean).join(" "),
+      decoding: "async", loading: i === 0 ? "eager" : "lazy",
+    });
+    // A photo that won't load (offline, or a broken file) gives way to a drawing.
     img.addEventListener("error", () => {
       if (drawn.includes(img.getAttribute("src"))) return;
+      img.removeAttribute("srcset");
+      img.classList.remove("tint");
       img.src = drawn[i % drawn.length];
       credits[i] = null; // a drawing carries no photo credit
       if (img.classList.contains("on")) showCredit(null);
@@ -118,7 +130,7 @@ function slideshow(urls, drawn, name, credits = []) {
     index = (index + 1) % slides.length;
     slides[index].classList.add("on");
     dots[index].classList.add("on");
-    showCredit(credits[index]);
+    showCredit(credits[index], tints[index]);
   }, 6000);
 }
 
@@ -162,7 +174,8 @@ async function showStation(code) {
   $("poster-lines").replaceChildren(...station.lines.map((line) =>
     el("a", { class: "line-chip", href: `/lines/${line.key}`, colour: line.colour },
       el("span", { class: "dot", "aria-hidden": "true" }), line.name)));
-  slideshow(station.slides, station.drawn || [], station.name, station.credits || []);
+  slideshow(station.slides, station.drawn || [], station.name, station.credits || [],
+    station.srcsets || [], station.tints || []);
   setUpFindPhotos(station);
 
   const [first, last] = station.first_last || ["–", "–"];

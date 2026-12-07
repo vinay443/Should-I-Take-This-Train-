@@ -43,6 +43,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from sitt import commons as picked
 from sitt import lines as mumbai_lines
 from sitt import matching, next_cli, patterns
 from sitt import photos as commons
@@ -327,15 +328,45 @@ def create_app(
         if detail is None:
             raise HTTPException(404, f"No station with the code {code!r}.")
         code = detail["code"]
-        own = ordered_photos(code, night=commons.is_night_hour(clock().hour))
+        night = commons.is_night_hour(clock().hour)
+        own = ordered_photos(code, night=night)
         credits = photo_credits(code)
         # The city first: the platform scene's board would repeat the name in the title.
         drawn = [f"/art/station/{code}/{n}.svg?v={version}" for n in (1, 2, 0)]
-        detail["photos"] = bool(own)
-        detail["slides"] = [f"/photos/{code}/{name}{stamp(code, name)}" for name in own] or drawn
-        detail["credits"] = [credits.get(name) for name in own] if own else []
         detail["drawn"] = drawn  # shown in place of a photo that won't load
+        if own:  # photos saved on the PC (sitt-photos, or your own) come first
+            detail.update(
+                photos=True,
+                slides=[f"/photos/{code}/{name}{stamp(code, name)}" for name in own],
+                credits=[credits.get(name) for name in own],
+                srcsets=[None] * len(own),
+                tints=[False] * len(own),
+            )
+        elif (day := picked.photo(code, "day")) is not None:
+            detail.update(photos=True, **commons_slides(day, picked.photo(code, "night"), night))
+        else:
+            detail.update(photos=False, slides=drawn, credits=[], srcsets=[], tints=[])
         return detail
+
+    def commons_slides(day: dict, after_dark: dict | None, night: bool) -> dict:
+        """The hand-picked Commons photos, the one that suits the time first. A station
+        Commons has no night photo of shows its day photo with a night tint after dark."""
+        if after_dark is None and night:
+            pictures = [(day, True), (day, False)]
+        elif after_dark is None:
+            pictures = [(day, False)]
+        else:
+            pictures = (
+                [(after_dark, False), (day, False)]
+                if night
+                else [(day, False), (after_dark, False)]
+            )
+        return {
+            "slides": [p["url"] for p, _ in pictures],
+            "srcsets": [p["srcset"] for p, _ in pictures],
+            "credits": [p["credit"] for p, _ in pictures],
+            "tints": [tint for _, tint in pictures],
+        }
 
     def ordered_photos(code: str, night: bool) -> list[str]:
         """A station's photos, the one that suits the time of day first (night.jpg after
@@ -350,7 +381,14 @@ def create_app(
         own = photos_for(code)
         name = next((n for n in ("tile.jpg", "day.jpg") if n in own), own[0] if own else None)
         if name is None:
-            return None
+            day = picked.photo(code, "day")
+            if day is None:
+                return None
+            credit = day["credit"]
+            return {
+                "url": day["tile"],
+                "credit": f"Photo: {credit['author']}, {credit['licence']}, Wikimedia Commons",
+            }
         credit = photo_credits(code).get(name) or {}
         line = ", ".join(x for x in (credit.get("author"), credit.get("licence")) if x)
         return {
