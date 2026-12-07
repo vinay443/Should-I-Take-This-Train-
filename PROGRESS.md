@@ -18,7 +18,36 @@ runs and a real delay model at 28 days follow by themselves), the Harbour UP PDF
 26b), the 2027 holidays once Maharashtra publishes them (item 5; checked 3 December: not
 yet), and Mobond's permission.
 
-## 2026-12-06 (late)
+## 2026-12-07
+
+### Item 64: real photos of the actual stations, picked by hand (asked for)
+- The automatic search wasn't good enough to trust, and the cloud workspace can't reach
+  Wikimedia, so this time the photos were chosen in the browser on the PC: every station
+  in the real database (82) was looked up on Wikimedia Commons (its category plus
+  searches), every candidate photo was shown on a contact sheet, and the best day photo
+  and, where one exists, a real night photo were picked by eye. Maps, signs on their own,
+  locomotives, wrong places (mosques for "Masjid", the Taj hotel filed under CSMT) and
+  daytime photos labelled "night" were left out.
+- Result: day photos of 80 stations; real night photos of 17 (CSMT lit up, Dadar's
+  platforms, Kurla's indicator at night, Kalyan's evening crowd, Bandra's building after
+  dark, Vile Parle from above, Andheri, Goregaon at 1 a.m., Panvel, Vashi at sunset, ...).
+  Thansit and Umbermali have nothing usable on Commons and keep drawings. The picks and
+  their credits are in `src/sitt/data/station_photos.json`.
+- Station pages show the photo that suits the time first; stations without a real night
+  photo show the day photo deepened to evening blue after dark, and the credit says so.
+  Photos load from Wikimedia at 960 or 1920 px (srcset), list tiles at 500 px, every one
+  credited with photographer, licence (linked) and a Commons link. Offline, drawings.
+- Page headers are real photos too: Dadar at night (Trip), CSMT lit up (Stations), Thane's
+  crowd (Patterns), Ghatkopar's platforms (Lines), the Metro at night (Metro), credited.
+- `sitt-photos` now saves these same picks for offline use (searching only for stations
+  without a pick); your own photos in `data/photos/<CODE>/` still come first.
+- Looked at for real, in the browser on the PC with the real photos: station pages day
+  and night on desktop and phone, the station list, Trip and Metro pages. Lighter shading
+  so photos aren't half hidden; a stronger night tint; taller headers on wide screens.
+- Checked: lint, format, all tests (new: `tests/test_commons.py`, picked photos by time of
+  day, tints, tiles, page headers, sitt-photos saving picks without searching); offline,
+  patterns and accessibility browser checks pass.
+
 
 ### Item 63: real station photos, one by day and one by night; dark everywhere (asked for)
 - The drawn pictures weren't what was wanted: real photos of each station, day and night.

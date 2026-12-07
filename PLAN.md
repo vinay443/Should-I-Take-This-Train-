@@ -415,6 +415,10 @@ pass (PROGRESS.md, docs/web.md).
 `sitt-photos` and a Find real photos button fetch a day and a night photo per station from
 Wikimedia Commons, credited; the app is dark on every device.
 
+### 64. Hand-picked real photos of every station; photo page headers — [x]
+Day photos of 80 stations and night photos of 17 from Wikimedia Commons, each looked at
+and chosen; real photos behind every page title (PROGRESS.md).
+
 ### On the user's PC, only if a working shell is available
 `mcp__remote-devices__device_bash` was blocked by a Windows update on 2026-10-12/13. If it
 works in a later session: `git pull`, `uv sync`, start `uv run sitt-web --no-browser` in the

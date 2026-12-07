@@ -154,7 +154,7 @@ uv run sitt-web
 Opens <http://127.0.0.1:8000>: trip picker, the recommended train on an indicator-style
 board, the next trains with predicted delay and crowding, "Check live first", crowd logging
 and saved routes, plus **Stations** (a page per station with its next trains, its name over a slideshow of
-real photos from Wikimedia Commons, day and night, fetched with `uv run sitt-photos`), Delay patterns, **Local railways** (every Mumbai suburban line and
+real photos of every station from Wikimedia Commons, by day and by night), Delay patterns, **Local railways** (every Mumbai suburban line and
 whether its timetable is loaded) and a Metro tab that is a placeholder for now. A sidebar on
 wide screens, a tab bar on phones, light and dark. It works offline and runs until you press
 Ctrl+C. Details and the JSON API:

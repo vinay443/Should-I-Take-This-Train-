@@ -677,7 +677,7 @@ code { font-size: .9em; background: var(--raised); padding: .08rem .35rem; borde
 .hero {
   position: relative; isolation: isolate; overflow: hidden;
   width: auto; margin: 1rem 1rem 0; padding: 0;
-  min-height: clamp(15rem, 40vh, 25rem);
+  min-height: clamp(16rem, 46vh, 30rem);
   display: flex; align-items: flex-end;
   border-radius: 28px; color: #fff;
   background: #1a1240;
