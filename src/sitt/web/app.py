@@ -33,6 +33,7 @@ import threading
 from collections.abc import Iterator
 from dataclasses import replace
 from datetime import UTC, date, datetime, time, timedelta
+from html import escape as html_escape
 from pathlib import Path
 
 import duckdb
@@ -43,6 +44,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from sitt import commons as picked
 from sitt import lines as mumbai_lines
 from sitt import matching, next_cli, patterns
 from sitt import photos as commons
@@ -275,6 +277,7 @@ def create_app(
                 "line": line,
                 "photo": tiles.get(code, {}).get("url"),
                 "photo_credit": tiles.get(code, {}).get("credit"),
+                "photo_credit_info": tiles.get(code, {}).get("credit_info"),
             }
             for code, name, seq, line in rows
         ]
@@ -327,15 +330,45 @@ def create_app(
         if detail is None:
             raise HTTPException(404, f"No station with the code {code!r}.")
         code = detail["code"]
-        own = ordered_photos(code, night=commons.is_night_hour(clock().hour))
+        night = commons.is_night_hour(clock().hour)
+        own = ordered_photos(code, night=night) if saved_photos_win(code) else []
         credits = photo_credits(code)
         # The city first: the platform scene's board would repeat the name in the title.
         drawn = [f"/art/station/{code}/{n}.svg?v={version}" for n in (1, 2, 0)]
-        detail["photos"] = bool(own)
-        detail["slides"] = [f"/photos/{code}/{name}{stamp(code, name)}" for name in own] or drawn
-        detail["credits"] = [credits.get(name) for name in own] if own else []
         detail["drawn"] = drawn  # shown in place of a photo that won't load
+        if own:  # photos saved on the PC (sitt-photos, or your own) come first
+            detail.update(
+                photos=True,
+                slides=[f"/photos/{code}/{name}{stamp(code, name)}" for name in own],
+                credits=[credits.get(name) for name in own],
+                srcsets=[None] * len(own),
+                tints=[False] * len(own),
+            )
+        elif (day := picked.photo(code, "day")) is not None:
+            detail.update(photos=True, **commons_slides(day, picked.photo(code, "night"), night))
+        else:
+            detail.update(photos=False, slides=drawn, credits=[], srcsets=[], tints=[])
         return detail
+
+    def commons_slides(day: dict, after_dark: dict | None, night: bool) -> dict:
+        """The hand-picked Commons photos, the one that suits the time first. A station
+        Commons has no night photo of shows its day photo with a night tint after dark."""
+        if after_dark is None and night:
+            pictures = [(day, True), (day, False)]
+        elif after_dark is None:
+            pictures = [(day, False)]
+        else:
+            pictures = (
+                [(after_dark, False), (day, False)]
+                if night
+                else [(day, False), (after_dark, False)]
+            )
+        return {
+            "slides": [p["url"] for p, _ in pictures],
+            "srcsets": [p["srcset"] for p, _ in pictures],
+            "credits": [p["credit"] for p, _ in pictures],
+            "tints": [tint for _, tint in pictures],
+        }
 
     def ordered_photos(code: str, night: bool) -> list[str]:
         """A station's photos, the one that suits the time of day first (night.jpg after
@@ -344,18 +377,39 @@ def create_app(
         first = "night.jpg" if night else "day.jpg"
         return sorted(own, key=lambda name: (name != first, name))
 
+    def saved_photos_win(code: str) -> bool:
+        """Whether the photos saved on the PC are shown rather than the hand-picked ones:
+        yes for your own photos (no credits.json) and saved copies of the picks; no for
+        photos an older sitt-photos found by searching, when the station now has a pick."""
+        if not photos_for(code):
+            return False
+        credits = photo_credits(code)
+        if not credits:
+            return True
+        searched = any(c.get("source", "search") == "search" for c in credits.values())
+        return not (searched and picked.photo(code, "day") is not None)
+
     def tile_for(code: str) -> dict | None:
-        """The small photo for the station list (tile.jpg, else its day photo) and a
-        one-line credit, or None for a station without photos."""
-        own = photos_for(code)
+        """The small photo for the station list (tile.jpg, else its day photo) and its
+        credit, or None for a station without photos."""
+        own = photos_for(code) if saved_photos_win(code) else []
         name = next((n for n in ("tile.jpg", "day.jpg") if n in own), own[0] if own else None)
         if name is None:
-            return None
+            day = picked.photo(code, "day")
+            if day is None:
+                return None
+            credit = day["credit"]
+            return {
+                "url": day["tile"],
+                "credit": f"Photo: {credit['author']}, {credit['licence']}, Wikimedia Commons",
+                "credit_info": credit,
+            }
         credit = photo_credits(code).get(name) or {}
         line = ", ".join(x for x in (credit.get("author"), credit.get("licence")) if x)
         return {
             "url": f"/photos/{code}/{name}{stamp(code, name)}",
             "credit": f"Photo: {line}, Wikimedia Commons" if line else None,
+            "credit_info": credit or None,
         }
 
     def photo_credits(code: str) -> dict:
@@ -722,7 +776,33 @@ def page_html(name: str, version: str, path: str = "/") -> str:
     html = (STATIC / name).read_text("utf-8").replace("<!--rail-->", rail(path))
     for url in VERSIONED:
         html = html.replace(f'"{url}"', f'"{url}?v={version}"')
+    html = HERO_IMG.sub(lambda m: _hero_photo(m.group(1), version), html)
     return html.replace("__VERSION__", version)
+
+
+HERO_IMG = re.compile(r'<img class="hero-art" src="/art/hero/(\w+)\.svg\?v=[^"]*"[^>]*>')
+
+
+def _hero_photo(key: str, version: str) -> str:
+    """A page header's real photo, with its credit; the drawn scene stays as the stand-in
+    when the photo can't load (offline: the drawing is kept with the page)."""
+    drawn = f"/art/hero/{key}.svg?v={version}"
+    photo = picked.hero(key)
+    if photo is None:
+        return f'<img class="hero-art" src="{drawn}" alt="" decoding="async">'
+    credit = photo["credit"]
+    esc = html_escape
+    return (
+        f'<img class="hero-art" src="{esc(photo["url"])}" srcset="{esc(photo["srcset"])}" '
+        'referrerpolicy="no-referrer" '
+        f'sizes="100vw" alt="" decoding="async" data-drawn="{drawn}" '
+        "onerror=\"this.onerror=null;this.removeAttribute('srcset');this.src=this.dataset.drawn;"
+        "this.parentElement.querySelector('.hero-credit')?.remove()\">"
+        f'<p class="hero-credit">Photo: {esc(credit["author"])}, '
+        f'<a href="{esc(credit["licence_url"])}" rel="noopener" target="_blank">'
+        f"{esc(credit['licence'])}</a>, "
+        f'<a href="{esc(credit["page"])}" rel="noopener" target="_blank">Wikimedia Commons</a></p>'
+    )
 
 
 def shell_files(version: str = "") -> list[str]:

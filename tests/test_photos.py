@@ -6,7 +6,13 @@ import json
 import httpx
 import pytest
 
-from sitt import photos
+from sitt import commons, photos
+
+
+@pytest.fixture
+def no_picks(monkeypatch):
+    """No hand-picked photos, so the search is what's tested."""
+    monkeypatch.setattr(commons, "_stations", lambda: {})
 
 
 def page(
@@ -148,7 +154,7 @@ def test_credits_keep_words_apart_and_use_the_asked_for_attribution():
     assert credit["licence_url"].startswith("https://creativecommons.org/")
 
 
-def test_one_day_and_one_night_photo_and_a_tile_are_saved_with_credits(tmp_path):
+def test_one_day_and_one_night_photo_and_a_tile_are_saved_with_credits(tmp_path, no_picks):
     commons = Commons(dadar_only)
     with commons.client() as client:
         credits = photos.fetch_station(client, "DR", "Dadar", tmp_path / "DR")
@@ -169,7 +175,7 @@ def test_one_day_and_one_night_photo_and_a_tile_are_saved_with_credits(tmp_path)
     assert json.loads((folder / "credits.json").read_text("utf-8")) == credits
 
 
-def test_a_failed_download_changes_nothing(tmp_path):
+def test_a_failed_download_changes_nothing(tmp_path, no_picks):
     """Old photos and their credits stay exactly as they were; no half-written files."""
     folder = tmp_path / "DR"
     folder.mkdir()
@@ -185,7 +191,7 @@ def test_a_failed_download_changes_nothing(tmp_path):
     }
 
 
-def test_looking_again_drops_an_old_photo_with_no_new_one(tmp_path):
+def test_looking_again_drops_an_old_photo_with_no_new_one(tmp_path, no_picks):
     folder = tmp_path / "DR"
     folder.mkdir()
     (folder / "night.jpg").write_bytes(b"someone else's night photo")
@@ -196,7 +202,7 @@ def test_looking_again_drops_an_old_photo_with_no_new_one(tmp_path):
     assert "night.jpg" not in credits and not (folder / "night.jpg").exists()
 
 
-def test_junction_category_names_are_tried_and_nothing_found_saves_nothing(tmp_path):
+def test_junction_category_names_are_tried_and_nothing_found_saves_nothing(tmp_path, no_picks):
     commons = Commons(lambda key: [])
     with commons.client() as client:
         assert photos.fetch_station(client, "KYN", "Kalyan", tmp_path / "KYN") == {}
@@ -237,3 +243,28 @@ def test_commons_errors_continuation_and_rate_limits(monkeypatch):
         pytest.raises(photos.CommonsError),
     ):
         photos._query(client, generator="search")
+
+
+def test_hand_picked_photos_are_saved_without_searching(tmp_path):
+    """Dadar has hand-picked photos: those are downloaded, Commons isn't searched."""
+    commons_api = Commons(lambda key: pytest.fail(f"searched for {key}"))
+    with commons_api.client() as client:
+        credits = photos.fetch_station(client, "DR", "Dadar", tmp_path / "DR")
+    assert set(credits) == {"day.jpg", "night.jpg", "tile.jpg"}
+    assert credits["day.jpg"]["title"] == commons.photo("DR", "day")["credit"]["title"]
+    assert commons_api.downloads == [
+        commons.photo("DR", "day")["url"],
+        commons.photo("DR", "day")["tile"],
+        commons.photo("DR", "night")["url"],
+    ]
+
+
+def test_saved_search_results_give_way_to_a_pick(tmp_path):
+    folder = tmp_path / "DR"
+    folder.mkdir()
+    (folder / "credits.json").write_text('{"day.jpg": {"author": "x"}}', "utf-8")  # old search
+    assert photos.has_photos(folder) and not photos.has_photos(folder, "DR")
+    (folder / "credits.json").write_text('{"day.jpg": {"source": "pick"}}', "utf-8")
+    assert photos.has_photos(folder, "DR")
+    (folder / "credits.json").write_text('{"day.jpg": {"source": "search"}}', "utf-8")
+    assert photos.has_photos(folder, "XX")  # no pick for that station: keep what's there

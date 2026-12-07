@@ -35,6 +35,7 @@ from pathlib import Path
 
 import httpx
 
+from sitt import commons as picked
 from sitt.config import load_settings
 from sitt.db import open_with_retry
 
@@ -274,33 +275,57 @@ def _download(client: httpx.Client, url: str, path: Path) -> bool:
     return True
 
 
-def fetch_station(client: httpx.Client, code: str, name: str, folder: Path) -> dict[str, dict]:
-    """Find and save a day and a night photo for one station, all or nothing: the new photos
-    and their credits replace the old ones together, so a photo is never shown without its
-    own credit. Returns the credits saved ({} when nothing suitable was found)."""
+def _picked_downloads(code: str) -> list[tuple[str, str, dict]]:
+    """The hand-picked photos of a station (sitt.commons) as (file, url, credit) to save."""
+    out = []
+    for kind in KINDS:
+        if (photo := picked.photo(code, kind)) is not None:
+            credit = {**photo["credit"], "source": "pick"}
+            out.append((f"{kind}.jpg", photo["url"], {**credit, "kind": kind}))
+            if kind == "day":
+                out.append(("tile.jpg", photo["tile"], {**credit, "kind": "tile"}))
+    return out
+
+
+def _searched_downloads(client: httpx.Client, name: str) -> list[tuple[str, str, dict]]:
+    """The best day and night photos a search of Commons finds, as (file, url, credit)."""
     chosen = best(find_candidates(client, name))
     if not chosen:
-        return {}
+        return []
     big = _rendering(client, [c.title for c in chosen.values()], WIDTH)
-    chosen = {kind: c for kind, c in chosen.items() if c.title in big}
-    if not chosen:
+    out = [
+        (f"{kind}.jpg", big[c.title], {**c.credit(), "kind": kind, "source": "search"})
+        for kind, c in chosen.items()
+        if c.title in big
+    ]
+    if "day" in chosen and chosen["day"].title in big:
+        small = _rendering(client, [chosen["day"].title], TILE_WIDTH)
+        if small:
+            day = {**chosen["day"].credit(), "kind": "tile", "source": "search"}
+            out.append(("tile.jpg", next(iter(small.values())), day))
+    return out
+
+
+def fetch_station(client: httpx.Client, code: str, name: str, folder: Path) -> dict[str, dict]:
+    """Save a day and a night photo of one station on the PC: the hand-picked ones if the
+    station has them, otherwise the best a search of Commons finds. All or nothing: the new
+    photos and their credits replace the old ones together, so a photo is never shown
+    without its own credit. Returns the credits saved ({} when nothing suitable)."""
+    downloads = _picked_downloads(code) or _searched_downloads(client, name)
+    if not downloads:
         return {}
     folder.mkdir(parents=True, exist_ok=True)
     tag = uuid.uuid4().hex[:8]  # two fetches of one station at once never share a file
     parts: dict[str, Path] = {}
     credits: dict[str, dict] = {}
     try:
-        for kind, photo in chosen.items():
-            part = folder / f"{kind}.{tag}.part"
-            if _download(client, big[photo.title], part):
-                parts[f"{kind}.jpg"] = part
-                credits[f"{kind}.jpg"] = {**photo.credit(), "kind": kind}
-        if "day.jpg" in credits:
-            small = _rendering(client, [chosen["day"].title], TILE_WIDTH)
-            part = folder / f"tile.{tag}.part"
-            if small and _download(client, next(iter(small.values())), part):
-                parts["tile.jpg"] = part
-                credits["tile.jpg"] = {**credits["day.jpg"], "kind": "tile"}
+        for final, url, credit in downloads:
+            if final == "tile.jpg" and "day.jpg" not in parts:
+                continue  # no tile without the day photo it copies
+            part = folder / f"{final.split('.')[0]}.{tag}.part"
+            if _download(client, url, part):
+                parts[final] = part
+                credits[final] = credit
         if not credits:
             return {}
         # Everything is here: swap it in. Old photos not in the new set go first, so a
@@ -323,12 +348,17 @@ def make_client() -> httpx.Client:
     return httpx.Client(headers={"User-Agent": USER_AGENT}, timeout=30, follow_redirects=True)
 
 
-def has_photos(folder: Path) -> bool:
-    """Whether a station already has photos with their credits."""
+def has_photos(folder: Path, code: str | None = None) -> bool:
+    """Whether a station already has photos with their credits worth keeping: photos an
+    older sitt-photos found by searching don't count once the station has a pick."""
     try:
-        return bool(json.loads((folder / "credits.json").read_text("utf-8")))
+        credits = json.loads((folder / "credits.json").read_text("utf-8"))
     except (OSError, ValueError):
         return False
+    if not credits:
+        return False
+    searched = any(c.get("source", "search") == "search" for c in credits.values())
+    return not (searched and code is not None and picked.photo(code, "day") is not None)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -351,7 +381,7 @@ def main(argv: list[str] | None = None) -> int:
     with make_client() as client:
         for i, (code, name) in enumerate(todo):
             folder = photos / code
-            if has_photos(folder) and not args.force:
+            if has_photos(folder, code) and not args.force:
                 continue
             if i:
                 time.sleep(PAUSE)

@@ -429,7 +429,15 @@ def test_line_and_metro_pages_are_served(client):
     assert "/static/lines.js" in client.get("/lines/harbour").text
 
 
-def test_a_station_has_data_pictures_and_a_page(client):
+@pytest.fixture
+def no_picks(monkeypatch):
+    """No hand-picked Commons photos: the drawings and saved photos are what's tested."""
+    from sitt import commons
+
+    monkeypatch.setattr(commons, "_stations", lambda: {})
+
+
+def test_a_station_has_data_pictures_and_a_page(client, no_picks):
     station = client.get("/api/stations/dr").json()
     assert station["code"] == "DR" and station["departures"] and not station["photos"]
     # Drawn pictures, the city first, fixed for this version.
@@ -468,7 +476,7 @@ def test_your_own_photos_replace_the_drawings(db):
         assert client.get(bad).status_code == 404, bad
 
 
-def test_photo_addresses_cant_reach_outside_the_station_folders(db):
+def test_photo_addresses_cant_reach_outside_the_station_folders(db, no_picks):
     """No climbing out with "..", no other folder by name, no links: only a known station's
     own folder under data/photos."""
     photos = db.parent / "photos"
@@ -504,7 +512,7 @@ def test_station_data_says_when_it_is_from(client):
     assert len(station["drawn"]) == 3
 
 
-def test_real_photos_by_time_of_day_with_credits(db):
+def test_real_photos_by_time_of_day_with_credits(db, no_picks):
     folder = db.parent / "photos" / "DR"
     folder.mkdir(parents=True)
     (folder / "day.jpg").write_bytes(b"day")
@@ -557,3 +565,62 @@ def test_find_photos_button(db):
     disk = TestClient(create_app(db_path=db, model_dir=None, now=lambda: NOW, find_photos=full))
     response = disk.post("/api/stations/DR/photos")
     assert response.status_code == 500 and "save" in response.json()["error"]
+
+
+def test_hand_picked_commons_photos_by_time_of_day(db):
+    from sitt import commons
+
+    morning = TestClient(create_app(db_path=db, model_dir=None, now=lambda: NOW))  # 07:00
+    dadar = morning.get("/api/stations/DR").json()
+    day, night = commons.photo("DR", "day"), commons.photo("DR", "night")
+    assert dadar["photos"] and dadar["slides"] == [day["url"], night["url"]]
+    assert dadar["srcsets"][0] == day["srcset"] and " 960w" in day["srcset"]
+    assert dadar["credits"][0]["author"] and dadar["tints"] == [False, False]
+    assert day["url"].startswith("https://upload.wikimedia.org/wikipedia/commons/")
+    evening = TestClient(create_app(db_path=db, model_dir=None, now=lambda: NOW.replace(hour=21)))
+    assert evening.get("/api/stations/DR").json()["slides"][0] == night["url"]
+    # No real night photo of Thakurli on Commons: after dark its day photo, tinted.
+    thakurli = evening.get("/api/stations/THK").json()
+    assert commons.photo("THK", "night") is None
+    assert thakurli["slides"] == [commons.photo("THK", "day")["url"]] * 2
+    assert thakurli["tints"] == [True, False]
+    assert morning.get("/api/stations/THK").json()["tints"] == [False]
+    # The station list's tiles use the small copies, with a credit.
+    listed = {s["code"]: s for s in morning.get("/api/stations").json()}
+    assert (
+        listed["DR"]["photo"] == day["tile"] and "Wikimedia Commons" in listed["DR"]["photo_credit"]
+    )
+
+
+def test_page_headers_are_real_photos_with_credits(client):
+    for path in ("/", "/stations", "/patterns", "/lines", "/metro"):
+        page = client.get(path).text
+        assert 'class="hero-art" src="https://upload.wikimedia.org/' in page, path
+        assert 'class="hero-credit"' in page and "Wikimedia Commons</a>" in page, path
+        # Offline, the drawing kept with the page stands in.
+        assert 'data-drawn="/art/hero/' in page, path
+
+
+def test_old_searched_photos_give_way_to_the_picks_but_your_own_win(db):
+    from sitt import commons
+
+    folder = db.parent / "photos" / "DR"
+    folder.mkdir(parents=True)
+    (folder / "day.jpg").write_bytes(b"searched")
+    (folder / "credits.json").write_text('{"day.jpg": {"author": "x", "kind": "day"}}', "utf-8")
+    client = TestClient(create_app(db_path=db, model_dir=None, now=lambda: NOW))
+    dadar = client.get("/api/stations/DR").json()
+    assert dadar["slides"][0] == commons.photo("DR", "day")["url"]
+    tiles = {s["code"]: s for s in client.get("/api/stations").json()}
+    assert tiles["DR"]["photo"] == commons.photo("DR", "day")["tile"]
+    assert tiles["DR"]["photo_credit_info"]["page"].startswith("https://commons.wikimedia.org/")
+    # Saved copies of the picks, or your own photos (no credits), are shown.
+    (folder / "credits.json").write_text('{"day.jpg": {"source": "pick"}}', "utf-8")
+    assert client.get("/api/stations/DR").json()["slides"][0].startswith("/photos/DR/day.jpg")
+    (folder / "credits.json").unlink()
+    assert client.get("/api/stations/DR").json()["slides"][0].startswith("/photos/DR/day.jpg")
+
+
+def test_photos_are_asked_for_without_the_page_address(client):
+    page = client.get("/").text
+    assert 'referrerpolicy="no-referrer"' in page

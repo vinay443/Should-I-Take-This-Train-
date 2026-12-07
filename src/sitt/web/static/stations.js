@@ -50,10 +50,11 @@ async function showList() {
     el("li", { "data-find": `${station.name} ${station.code}`.toLowerCase() },
       el("a", { class: "station-tile", href: `/stations/${encodeURIComponent(station.code)}`, colour: colour[station.line] || null, title: station.photo_credit || null },
         // Its day photo if there is one; otherwise the drawn city scene (no board under the name).
-        el("img", { src: station.photo || `/art/station/${encodeURIComponent(station.code)}/1.svg?v=${version}`, alt: "", loading: "lazy", decoding: "async" }),
+        tileImage(station, `/art/station/${encodeURIComponent(station.code)}/1.svg?v=${version}`),
         el("span", { class: "tile-name", text: station.name }),
         el("span", { class: "tile-code" }, el("span", { class: "dot", "aria-hidden": "true" }), station.code)))));
   $("station-list").hidden = false;
+  showTileCredits(unique);
 
   $("station-filter").addEventListener("input", (event) => {
     const query = event.target.value.trim().toLowerCase();
@@ -67,9 +68,34 @@ async function showList() {
   });
 }
 
+/** A tile's picture: its photo, else (offline, or blocked) its drawing, else nothing (the
+ * tile's own colour shows). */
+function tileImage(station, drawn) {
+  const img = el("img", { src: station.photo || drawn, alt: "", loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" });
+  img.addEventListener("error", () => {
+    if (img.getAttribute("src") !== drawn) img.src = drawn;
+    else img.remove();
+  });
+  return img;
+}
+
+/** Who took each tile's photo, with the licence and the photo's Commons page. */
+function showTileCredits(stations) {
+  const credited = stations.filter((s) => s.photo_credit_info && s.photo_credit_info.page);
+  $("tile-credits").hidden = !credited.length;
+  $("tile-credit-list").replaceChildren(...credited.map((s) => {
+    const c = s.photo_credit_info;
+    return el("li", {}, `${s.name}: `, c.author || "unknown", ", ",
+      c.licence_url ? el("a", { href: c.licence_url, rel: "noopener", target: "_blank", text: c.licence }) : (c.licence || ""),
+      ", ", el("a", { href: c.page, rel: "noopener", target: "_blank", text: "Wikimedia Commons" }));
+  }));
+}
+
 // ---- one station ----
 
-function showCredit(credit) {
+let tints = [];
+
+function showCredit(credit, tinted = false) {
   const line = $("photo-credit");
   if (!credit) { line.hidden = true; return; }
   // Commons photos are free to use with the photographer, the licence (linked) and the
@@ -77,19 +103,39 @@ function showCredit(credit) {
   const licence = credit.licence_url
     ? el("a", { href: credit.licence_url, rel: "noopener", target: "_blank", text: credit.licence })
     : credit.licence || "";
+  line.title = credit.title ? credit.title.replace(/^File:/, "") : "";
   line.replaceChildren("Photo: ", credit.author || "unknown", ", ", licence, ", ",
-    el("a", { href: credit.page, rel: "noopener", target: "_blank", text: "Wikimedia Commons" }));
+    el("a", { href: credit.page, rel: "noopener", target: "_blank", text: "Wikimedia Commons" }),
+    // No real night photo of this station yet: its day photo, darkened for the evening.
+    tinted ? " (day photo, night tint)" : "");
   line.hidden = false;
 }
 
-function slideshow(urls, drawn, name, credits = []) {
+function slideshow(urls, drawn, name, credits = [], srcsets = [], tinted = []) {
   const holder = $("slides");
-  showCredit(credits[0]);
+  tints = tinted;
+  showCredit(credits[0], tints[0]);
+  holder.classList.toggle("tinted", Boolean(tinted[0]));
   const slides = urls.map((url, i) => {
-    const img = el("img", { src: url, alt: i === 0 ? `Picture of ${name}` : "", class: i === 0 ? "slide on" : "slide", decoding: "async", loading: i === 0 ? "eager" : "lazy" });
-    // A photo that won't load (empty or broken file) gives way to a drawing.
+    const img = el("img", {
+      src: url, srcset: srcsets[i] || null, sizes: srcsets[i] ? "100vw" : null,
+      referrerpolicy: "no-referrer",
+      alt: i === 0 ? `Picture of ${name}` : "",
+      class: ["slide", i === 0 ? "on" : "", tinted[i] ? "tint" : ""].filter(Boolean).join(" "),
+      decoding: "async", loading: i === 0 ? "eager" : "lazy",
+    });
+    // A photo that won't load (offline, or a broken file) gives way to a drawing.
+    // Once a photo shows, fetch its drawing too, so the service worker keeps it for
+    // offline use (the photo itself comes from Wikimedia and isn't kept).
+    img.addEventListener("load", () => {
+      if (!drawn.includes(img.getAttribute("src"))) fetch(drawn[i % drawn.length]).catch(() => {});
+    }, { once: true });
     img.addEventListener("error", () => {
-      if (drawn.includes(img.getAttribute("src"))) return;
+      if (drawn.includes(img.getAttribute("src"))) { img.style.visibility = "hidden"; return; }
+      img.removeAttribute("srcset");
+      img.classList.remove("tint");
+      tints[i] = false;
+      if (img.classList.contains("on")) holder.classList.remove("tinted");
       img.src = drawn[i % drawn.length];
       credits[i] = null; // a drawing carries no photo credit
       if (img.classList.contains("on")) showCredit(null);
@@ -118,7 +164,8 @@ function slideshow(urls, drawn, name, credits = []) {
     index = (index + 1) % slides.length;
     slides[index].classList.add("on");
     dots[index].classList.add("on");
-    showCredit(credits[index]);
+    showCredit(credits[index], tints[index]);
+    holder.classList.toggle("tinted", Boolean(tints[index]));
   }, 6000);
 }
 
@@ -162,7 +209,8 @@ async function showStation(code) {
   $("poster-lines").replaceChildren(...station.lines.map((line) =>
     el("a", { class: "line-chip", href: `/lines/${line.key}`, colour: line.colour },
       el("span", { class: "dot", "aria-hidden": "true" }), line.name)));
-  slideshow(station.slides, station.drawn || [], station.name, station.credits || []);
+  slideshow(station.slides, station.drawn || [], station.name, station.credits || [],
+    station.srcsets || [], station.tints || []);
   setUpFindPhotos(station);
 
   const [first, last] = station.first_last || ["–", "–"];

@@ -43,23 +43,26 @@ from `/api/lines` and `/api/lines/{key}`.
 **Stations** (`/stations`) shows a poster for every station; a station's page
 (`/stations/DR`) puts its name in front of a slow slideshow of pictures, with its lines, how
 many trains call today, its first and last train, the next trains leaving it (scheduled
-times) and a button to plan a trip from there. **Real photos:** run `uv run sitt-photos` on the PC (it needs the
-internet; it runs only when you start it) and it fetches, for every station, one photo by
-day and one by night from Wikimedia Commons into `data/photos/<CODE>/day.jpg` and
-`night.jpg`, with `credits.json`. A station's page shows the photo that suits the time of
-day first (night after 19:00) and credits the photographer and licence on the picture, as
-Commons requires. `uv run sitt-photos DR KYN` does just those stations, `--force` looks
-again. A station without photos has a **Find real photos** button that does the same for
-that one station. Stations Commons has no night photo of keep just the day one; the command
-lists them. Until then (or if Commons has nothing), the pictures are illustrations the app
-draws itself (`src/sitt/web/art.py`): three scenes per station (the line crossing the city, the
-tracks running in, the platform with the yellow station board) under a Mumbai sky picked
-from the station's code. To use real photos instead, put them in `data/photos/<CODE>/`
-next to the database (jpg, png, webp or avif); a station with photos shows those. Every
-page's header is a drawn scene too. The slideshow can be paused, and doesn't run with
-"reduce motion" set.
+times) and a button to plan a trip from there. **Real photos.** Every station page shows real photos of that station from Wikimedia
+Commons, picked by hand (each one looked at): a day photo for 80 of the 82 stations, and
+a real night photo for 17 of them (CSMT lit up, Dadar's platforms at night, Bandra's
+heritage building after dark, Vile Parle from above, and more). The one that suits the
+time comes first (night after 19:00); a station Commons has no night photo of shows its
+day photo deepened to evening blue, and says so in the credit. Thansit and Umbermali have
+no usable photo on Commons yet and keep drawings. Each page's header is a real photo too
+(Dadar at night on the Trip page, CSMT lit up on Stations, Thane's crowd on Patterns,
+Ghatkopar's platforms on Lines, the Metro at night on Metro). The choices and credits are
+in `src/sitt/data/station_photos.json`; `src/sitt/commons.py` builds the image addresses.
 
-The app is dark on every device (photos and posters sit on night indigo).
+Photos load straight from Wikimedia's servers (allowed, with the credit shown on every
+picture), at 960 or 1920 px wide depending on the screen; the station list uses 500 px
+copies, credited under "Photo credits" on the list. Privacy: Wikimedia sees that a
+picture was asked for (your IP address and browser, like any website), but not which page
+of the app asked, as no page address is sent with the request. Saved copies on the PC
+(below) avoid even that. Offline, the drawings stand in. To keep copies on the PC (offline too), run
+`uv run sitt-photos`: it saves the same hand-picked photos to `data/photos/<CODE>/`, and
+for a station without a pick it searches Commons. Your own photos in `data/photos/<CODE>/`
+always come first.
 
 **Motion that follows the scroll.** Where the browser supports scroll-driven animations
 (Chrome, Edge, Samsung Internet, Safari 26), the header picture sinks and the title lifts
