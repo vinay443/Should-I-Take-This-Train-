@@ -599,3 +599,28 @@ def test_page_headers_are_real_photos_with_credits(client):
         assert 'class="hero-credit"' in page and "Wikimedia Commons</a>" in page, path
         # Offline, the drawing kept with the page stands in.
         assert 'data-drawn="/art/hero/' in page, path
+
+
+def test_old_searched_photos_give_way_to_the_picks_but_your_own_win(db):
+    from sitt import commons
+
+    folder = db.parent / "photos" / "DR"
+    folder.mkdir(parents=True)
+    (folder / "day.jpg").write_bytes(b"searched")
+    (folder / "credits.json").write_text('{"day.jpg": {"author": "x", "kind": "day"}}', "utf-8")
+    client = TestClient(create_app(db_path=db, model_dir=None, now=lambda: NOW))
+    dadar = client.get("/api/stations/DR").json()
+    assert dadar["slides"][0] == commons.photo("DR", "day")["url"]
+    tiles = {s["code"]: s for s in client.get("/api/stations").json()}
+    assert tiles["DR"]["photo"] == commons.photo("DR", "day")["tile"]
+    assert tiles["DR"]["photo_credit_info"]["page"].startswith("https://commons.wikimedia.org/")
+    # Saved copies of the picks, or your own photos (no credits), are shown.
+    (folder / "credits.json").write_text('{"day.jpg": {"source": "pick"}}', "utf-8")
+    assert client.get("/api/stations/DR").json()["slides"][0].startswith("/photos/DR/day.jpg")
+    (folder / "credits.json").unlink()
+    assert client.get("/api/stations/DR").json()["slides"][0].startswith("/photos/DR/day.jpg")
+
+
+def test_photos_are_asked_for_without_the_page_address(client):
+    page = client.get("/").text
+    assert 'referrerpolicy="no-referrer"' in page

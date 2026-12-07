@@ -257,3 +257,14 @@ def test_hand_picked_photos_are_saved_without_searching(tmp_path):
         commons.photo("DR", "day")["tile"],
         commons.photo("DR", "night")["url"],
     ]
+
+
+def test_saved_search_results_give_way_to_a_pick(tmp_path):
+    folder = tmp_path / "DR"
+    folder.mkdir()
+    (folder / "credits.json").write_text('{"day.jpg": {"author": "x"}}', "utf-8")  # old search
+    assert photos.has_photos(folder) and not photos.has_photos(folder, "DR")
+    (folder / "credits.json").write_text('{"day.jpg": {"source": "pick"}}', "utf-8")
+    assert photos.has_photos(folder, "DR")
+    (folder / "credits.json").write_text('{"day.jpg": {"source": "search"}}', "utf-8")
+    assert photos.has_photos(folder, "XX")  # no pick for that station: keep what's there

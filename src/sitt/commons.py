@@ -46,6 +46,13 @@ def image_url(file: str, width: int, original_width: int) -> str:
     return f"{UPLOAD}/thumb/{folder}/{name}/{width}px-{name}"
 
 
+def srcset(file: str, width: int) -> str:
+    """Every standard size up to the original, and the original itself when it's between
+    them, each with its true width, so the browser can pick the sharpest that fits."""
+    sizes = [size for size in SIZES if size < width] + [min(width, SIZES[-1])]
+    return ", ".join(f"{image_url(file, size, width)} {size}w" for size in dict.fromkeys(sizes))
+
+
 def page_url(file: str) -> str:
     return "https://commons.wikimedia.org/wiki/File:" + quote(file.replace(" ", "_"))
 
@@ -66,11 +73,7 @@ def _described(entry: dict) -> dict:
     file, width = entry["file"], entry["width"]
     return {
         "url": image_url(file, SIZES[-1], width),
-        "srcset": ", ".join(
-            f"{image_url(file, size, width)} {min(size, width)}w"
-            for size in SIZES
-            if size <= width or size == SIZES[0]
-        ),
+        "srcset": srcset(file, width),
         "tile": image_url(file, TILE, width),
         "credit": {
             "title": f"File:{file}",

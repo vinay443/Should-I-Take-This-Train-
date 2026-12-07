@@ -49,6 +49,10 @@
       </label>
       <ul class="station-grid" id="station-grid"></ul>
       <p class="hint" id="no-match" hidden>No station matches that.</p>
+      <details class="about tile-credits" id="tile-credits" hidden>
+        <summary>Photo credits</summary>
+        <ul class="notes" id="tile-credit-list"></ul>
+      </details>
     </section>
 
     <section id="station-one" hidden>
@@ -72,7 +76,8 @@
     <p>Station photos come from Wikimedia Commons, credited on each picture. Fetch them for
       every station at once with <code>uv run sitt-photos</code> on the PC, or put your own in
       <code>data/photos/&lt;CODE&gt;/</code> (for example <code>data/photos/DR/</code> for
-      Dadar). Stations without photos show drawings.</p>
+      Dadar). Stations without photos show drawings. Photos load from Wikimedia's servers, so
+      Wikimedia sees that a picture was asked for (no page address is sent with it).</p>
   </footer>
 
   <script src="/static/stations.js" defer></script>

@@ -56,7 +56,10 @@ in `src/sitt/data/station_photos.json`; `src/sitt/commons.py` builds the image a
 
 Photos load straight from Wikimedia's servers (allowed, with the credit shown on every
 picture), at 960 or 1920 px wide depending on the screen; the station list uses 500 px
-copies. Offline, the drawings stand in. To keep copies on the PC (offline too), run
+copies, credited under "Photo credits" on the list. Privacy: Wikimedia sees that a
+picture was asked for (your IP address and browser, like any website), but not which page
+of the app asked, as no page address is sent with the request. Saved copies on the PC
+(below) avoid even that. Offline, the drawings stand in. To keep copies on the PC (offline too), run
 `uv run sitt-photos`: it saves the same hand-picked photos to `data/photos/<CODE>/`, and
 for a station without a pick it searches Commons. Your own photos in `data/photos/<CODE>/`
 always come first.

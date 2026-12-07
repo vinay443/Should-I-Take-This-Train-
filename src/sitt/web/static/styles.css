@@ -691,7 +691,7 @@ code { font-size: .9em; background: var(--raised); padding: .08rem .35rem; borde
 .hero-text { width: min(46rem, 100% - 2.5rem); margin-inline: auto; padding: 4rem 0 1.6rem; }
 .hero h1, .top.hero h1 {
   color: #fff; font-size: clamp(2.3rem, 1.2rem + 4.2vw, 4.4rem); line-height: .98; letter-spacing: -.035em;
-  text-shadow: 0 2px 24px rgb(0 0 0 / .35);
+  text-shadow: 0 2px 18px rgb(0 0 0 / .6), 0 0 3px rgb(0 0 0 / .45);
 }
 .hero .data-line, .hero .eyebrow { color: rgb(255 255 255 / .86) !important; }
 .hero .data-line strong { color: #fff; }
@@ -719,12 +719,12 @@ code { font-size: .9em; background: var(--raised); padding: .08rem .35rem; borde
 .poster::after {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
-    linear-gradient(180deg, rgb(12 8 34 / .45), rgb(12 8 34 / 0) 16%, rgb(12 8 34 / 0) 50%, rgb(12 8 34 / .55) 74%, rgb(12 8 34 / .9));
+    linear-gradient(180deg, rgb(12 8 34 / .45), rgb(12 8 34 / 0) 16%, rgb(12 8 34 / 0) 45%, rgb(12 8 34 / .62) 70%, rgb(12 8 34 / .92));
 }
 .poster-text { width: min(46rem, 100% - 2.5rem); margin-inline: auto; padding-bottom: 4.2rem; }
 .poster h1 {
   margin: .3rem 0 .4rem; font-size: clamp(2.8rem, 1rem + 8vw, 6.6rem); line-height: .92; letter-spacing: -.04em;
-  text-wrap: balance; text-shadow: 0 4px 30px rgb(0 0 0 / .4);
+  text-wrap: balance; text-shadow: 0 2px 18px rgb(0 0 0 / .6), 0 0 3px rgb(0 0 0 / .45);
 }
 .poster-code {
   display: inline-block; margin: 0; padding: .2rem .7rem; border-radius: 8px;
@@ -775,7 +775,9 @@ input[type="search"]:focus-visible { outline: none; border-color: var(--focus); 
 .station-tile:hover { transform: translateY(-3px); box-shadow: 0 20px 36px -18px rgb(255 95 168 / .55); }
 .station-tile:hover img { transform: scale(1.07); }
 .station-tile:active { transform: scale(.98); }
-.tile-name { font-weight: 700; font-size: 1.1rem; line-height: 1.15; letter-spacing: -.01em; text-shadow: 0 1px 10px rgb(0 0 0 / .5); }
+.tile-name { font-weight: 700; font-size: 1.1rem; line-height: 1.15; letter-spacing: -.01em; text-shadow: 0 1px 10px rgb(0 0 0 / .6), 0 0 2px rgb(0 0 0 / .5); }
+.tile-credits { margin-top: 1.4rem; }
+.tile-credits li { font-size: .85rem; }
 .tile-code { display: flex; align-items: center; gap: .4rem; margin-top: .2rem; font-size: .82rem; letter-spacing: .08em; color: rgb(255 255 255 / .85); }
 .station-tile .dot { box-shadow: none; }
 @media (max-width: 34rem) {

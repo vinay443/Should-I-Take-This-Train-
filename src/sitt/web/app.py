@@ -277,6 +277,7 @@ def create_app(
                 "line": line,
                 "photo": tiles.get(code, {}).get("url"),
                 "photo_credit": tiles.get(code, {}).get("credit"),
+                "photo_credit_info": tiles.get(code, {}).get("credit_info"),
             }
             for code, name, seq, line in rows
         ]
@@ -330,7 +331,7 @@ def create_app(
             raise HTTPException(404, f"No station with the code {code!r}.")
         code = detail["code"]
         night = commons.is_night_hour(clock().hour)
-        own = ordered_photos(code, night=night)
+        own = ordered_photos(code, night=night) if saved_photos_win(code) else []
         credits = photo_credits(code)
         # The city first: the platform scene's board would repeat the name in the title.
         drawn = [f"/art/station/{code}/{n}.svg?v={version}" for n in (1, 2, 0)]
@@ -376,10 +377,22 @@ def create_app(
         first = "night.jpg" if night else "day.jpg"
         return sorted(own, key=lambda name: (name != first, name))
 
+    def saved_photos_win(code: str) -> bool:
+        """Whether the photos saved on the PC are shown rather than the hand-picked ones:
+        yes for your own photos (no credits.json) and saved copies of the picks; no for
+        photos an older sitt-photos found by searching, when the station now has a pick."""
+        if not photos_for(code):
+            return False
+        credits = photo_credits(code)
+        if not credits:
+            return True
+        searched = any(c.get("source", "search") == "search" for c in credits.values())
+        return not (searched and picked.photo(code, "day") is not None)
+
     def tile_for(code: str) -> dict | None:
-        """The small photo for the station list (tile.jpg, else its day photo) and a
-        one-line credit, or None for a station without photos."""
-        own = photos_for(code)
+        """The small photo for the station list (tile.jpg, else its day photo) and its
+        credit, or None for a station without photos."""
+        own = photos_for(code) if saved_photos_win(code) else []
         name = next((n for n in ("tile.jpg", "day.jpg") if n in own), own[0] if own else None)
         if name is None:
             day = picked.photo(code, "day")
@@ -389,12 +402,14 @@ def create_app(
             return {
                 "url": day["tile"],
                 "credit": f"Photo: {credit['author']}, {credit['licence']}, Wikimedia Commons",
+                "credit_info": credit,
             }
         credit = photo_credits(code).get(name) or {}
         line = ", ".join(x for x in (credit.get("author"), credit.get("licence")) if x)
         return {
             "url": f"/photos/{code}/{name}{stamp(code, name)}",
             "credit": f"Photo: {line}, Wikimedia Commons" if line else None,
+            "credit_info": credit or None,
         }
 
     def photo_credits(code: str) -> dict:
@@ -779,6 +794,7 @@ def _hero_photo(key: str, version: str) -> str:
     esc = html_escape
     return (
         f'<img class="hero-art" src="{esc(photo["url"])}" srcset="{esc(photo["srcset"])}" '
+        'referrerpolicy="no-referrer" '
         f'sizes="100vw" alt="" decoding="async" data-drawn="{drawn}" '
         "onerror=\"this.onerror=null;this.removeAttribute('srcset');this.src=this.dataset.drawn;"
         "this.parentElement.querySelector('.hero-credit')?.remove()\">"

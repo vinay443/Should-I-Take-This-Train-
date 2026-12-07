@@ -356,6 +356,14 @@ def run(db: Path, out: Path) -> None:
                         is_mobile=name == "phone",
                         has_touch=name == "phone",
                     )
+                    # While the phone is online, Wikimedia answers with a photo (this workspace
+                    # can't reach it, and the check must see the real case: photo first).
+                    context.route(
+                        WIKIMEDIA,
+                        lambda route: route.fulfill(
+                            status=200, content_type="image/jpeg", body=TINY_JPEG
+                        ),
+                    )
                     page = context.new_page()
                     page.clock.install()  # real time, but it can be moved forward later
                     errors: list[str] = []
@@ -386,10 +394,15 @@ def run(db: Path, out: Path) -> None:
                     page.goto(url + "stations/KYN")
                     page.wait_for_selector("#station-one:not([hidden]) .departure")
                     page.wait_for_function("document.querySelector('.slide.on')?.complete")
+                    shown = page.evaluate("document.querySelector('.slide.on').currentSrc")
+                    check("upload.wikimedia.org" in shown, "online, the station shows its photo")
+                    page.wait_for_timeout(500)  # its drawing is fetched once the photo shows
                     page.goto(url + "api/docs")
                     errors.clear()  # the API docs load Swagger from a CDN, offline here
                     page.goto(url + "api/patterns")
-                    stop(process)  # the PC goes away
+                    stop(process)  # the PC goes away, and the phone has no internet either
+                    context.unroute(WIKIMEDIA)
+                    context.route(WIKIMEDIA, lambda route: route.abort("internetdisconnected"))
                     page.goto(url)
                     check(
                         page.title() == "Should I take this train?",
@@ -462,6 +475,13 @@ def run(db: Path, out: Path) -> None:
                     check(not errors, f"no script errors ({errors})")
                     context.close()
         browser.close()
+
+
+WIKIMEDIA = "https://upload.wikimedia.org/**"
+# The smallest valid JPEG (1x1, grey).
+TINY_JPEG = bytes.fromhex(
+    "ffd8ffe000104a46494600010100000100010000ffdb004300080606070605080707070909080a0c140d0c0b0b0c1912130f141d1a1f1e1d1a1c1c20242e2720222c231c1c2837292c30313434341f27393d38323c2e333432ffc0000b080001000101011100ffc4001f0000010501010101010100000000000000000102030405060708090a0bffc400b5100002010303020403050504040000017d01020300041105122131410613516107227114328191a1082342b1c11552d1f02433627282090a161718191a25262728292a3435363738393a434445464748494a535455565758595a636465666768696a737475767778797a838485868788898a92939495969798999aa2a3a4a5a6a7a8a9aab2b3b4b5b6b7b8b9bac2c3c4c5c6c7c8c9cad2d3d4d5d6d7d8d9dae1e2e3e4e5e6e7e8e9eaf1f2f3f4f5f6f7f8f9faffda0008010100003f00fbd3ffd9"
+)
 
 
 def main() -> int:

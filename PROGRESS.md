@@ -47,6 +47,16 @@ yet), and Mobond's permission.
 - Checked: lint, format, all tests (new: `tests/test_commons.py`, picked photos by time of
   day, tints, tiles, page headers, sitt-photos saving picks without searching); offline,
   patterns and accessibility browser checks pass.
+- A cold review found three real bugs, fixed with tests: list tiles had no stand-in when a
+  photo can't load (now the drawing, then the tile's own colour); a station opened online
+  showed broken pictures offline, because its drawing was never fetched for the service
+  worker to keep (now fetched once the photo shows; the offline browser check now has
+  Wikimedia answer while online and fails on the old code); photos an older sitt-photos
+  found by searching beat the picks (saved photos now record where they came from;
+  searched ones give way to a pick, and sitt-photos replaces them). Also: list photos are
+  credited in a "Photo credits" section, the original is offered when it's sharper than
+  the 960 copy, no page address is sent to Wikimedia (and the docs say what it does see),
+  and titles over bright photos have a stronger shadow and shading.
 
 
 ### Item 63: real station photos, one by day and one by night; dark everywhere (asked for)

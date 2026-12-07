@@ -45,3 +45,12 @@ def test_photo_gives_sizes_for_phones_and_desktops():
 def test_every_page_header_has_a_photo():
     for key in HERO_KEYS:
         assert commons.hero(key) is not None, key
+
+
+def test_srcset_offers_the_original_when_it_is_between_sizes():
+    # 1040 px wide: the 960 copy, then the original at its true width.
+    assert commons.srcset("Kurla.jpg", 1040).endswith("/Kurla.jpg 1040w")
+    assert " 960w, " in commons.srcset("Kurla.jpg", 1040)
+    # Wider than 1920: the two standard sizes. Narrower than 960: just the original.
+    assert commons.srcset("Big.jpg", 4000).count(", ") == 1
+    assert commons.srcset("Small.jpg", 800) == f"{commons.image_url('Small.jpg', 800, 800)} 800w"
