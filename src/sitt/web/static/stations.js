@@ -90,6 +90,7 @@ function slideshow(urls, drawn, name, credits = [], srcsets = [], tinted = []) {
   const holder = $("slides");
   tints = tinted;
   showCredit(credits[0], tints[0]);
+  holder.classList.toggle("tinted", Boolean(tinted[0]));
   const slides = urls.map((url, i) => {
     const img = el("img", {
       src: url, srcset: srcsets[i] || null, sizes: srcsets[i] ? "100vw" : null,
@@ -102,6 +103,8 @@ function slideshow(urls, drawn, name, credits = [], srcsets = [], tinted = []) {
       if (drawn.includes(img.getAttribute("src"))) return;
       img.removeAttribute("srcset");
       img.classList.remove("tint");
+      tints[i] = false;
+      if (img.classList.contains("on")) holder.classList.remove("tinted");
       img.src = drawn[i % drawn.length];
       credits[i] = null; // a drawing carries no photo credit
       if (img.classList.contains("on")) showCredit(null);
@@ -131,6 +134,7 @@ function slideshow(urls, drawn, name, credits = [], srcsets = [], tinted = []) {
     slides[index].classList.add("on");
     dots[index].classList.add("on");
     showCredit(credits[index], tints[index]);
+    holder.classList.toggle("tinted", Boolean(tints[index]));
   }, 6000);
 }
 

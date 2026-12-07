@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delay patterns · Should I take this train?</title>
+  <meta name="description" content="How late Mumbai locals have really been, by hour and direction, from real readings.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%234c52e6'/><stop offset='.4' stop-color='%23b03fd2'/><stop offset='.7' stop-color='%23ff5fa8'/><stop offset='1' stop-color='%23ff9a52'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='%2314122e'/><circle cx='16' cy='17' r='9' fill='url(%23g)'/><rect x='5' y='19' width='22' height='1.6' fill='%2314122e'/><rect x='5' y='22.4' width='22' height='1.6' fill='%2314122e'/></svg>">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#14122e">
+  <meta name="color-scheme" content="dark">
+  <link rel="stylesheet" href="/static/styles.css?v=250e9fcf20ba">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+  <nav class="rail" aria-label="App"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>Which train?</span></a><ul class="rail-tabs"><li><a href="/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3.5 3.5 0 0 1 0 7H9a3.5 3.5 0 0 0 0 7h6.5"/></svg><span>Trip</span></a></li><li><a href="/stations"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5"/><path d="M5.5 10v9.5h13V10"/><rect x="8" y="12.5" width="8" height="3.5" rx="1"/><path d="M10.5 19.5v-2h3v2"/></svg><span>Stations</span></a></li><li><a href="/patterns" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/></svg><span>Patterns</span></a></li><li class="rail-only-phone"><a href="/lines"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="7" cy="17" r="1.6"/></svg><span>Lines</span></a></li><li><a href="/metro"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="14" rx="4"/><path d="M5 11h14"/><circle cx="9" cy="14.5" r="1"/><circle cx="15" cy="14.5" r="1"/><path d="m8 21 2-3.5M16 21l-2-3.5"/></svg><span>Metro</span></a></li></ul><div class="rail-section"><a class="rail-heading" href="/lines" id="rail-lines">Local railways</a><ul class="rail-lines" aria-labelledby="rail-lines"><li><a href="/lines/central" style="--line-colour:#ff5fa8"><span class="dot" aria-hidden="true"></span>Central line</a></li><li><a href="/lines/western" style="--line-colour:#ff8a5b"><span class="dot" aria-hidden="true"></span>Western line</a></li><li><a href="/lines/harbour" style="--line-colour:#5fd4f4"><span class="dot" aria-hidden="true"></span>Harbour line</a></li><li><a href="/lines/transharbour" style="--line-colour:#a98bff"><span class="dot" aria-hidden="true"></span>Trans-Harbour line</a></li><li><a href="/lines/port" style="--line-colour:#ffc46b"><span class="dot" aria-hidden="true"></span>Port line</a></li><li><a href="/lines/vasai_diva" style="--line-colour:#8be3a8"><span class="dot" aria-hidden="true"></span>Vasai Road–Diva line</a></li></ul></div></nav>
+  <header class="top hero">
+    <img class="hero-art" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Crowded_Thane_station_on_31_Dec_2012_02.jpg/1920px-Crowded_Thane_station_on_31_Dec_2012_02.jpg" srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Crowded_Thane_station_on_31_Dec_2012_02.jpg/960px-Crowded_Thane_station_on_31_Dec_2012_02.jpg 960w, https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Crowded_Thane_station_on_31_Dec_2012_02.jpg/1920px-Crowded_Thane_station_on_31_Dec_2012_02.jpg 1920w" sizes="100vw" alt="" decoding="async" data-drawn="/art/hero/patterns.svg?v=250e9fcf20ba" onerror="this.onerror=null;this.removeAttribute('srcset');this.src=this.dataset.drawn;this.parentElement.querySelector('.hero-credit')?.remove()"><p class="hero-credit">Photo: Dharmadhyaksha, <a href="https://creativecommons.org/licenses/by-sa/3.0" rel="noopener" target="_blank">CC BY-SA 3.0</a>, <a href="https://commons.wikimedia.org/wiki/File:Crowded_Thane_station_on_31_Dec_2012_02.jpg" rel="noopener" target="_blank">Wikimedia Commons</a></p>
+    <div class="hero-text">
+      <h1>How late have trains been?</h1>
+      <p class="data-line" id="summary" aria-live="polite">Loading the readings…</p>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="message" id="message" role="status" hidden></p>
+
+    <section id="content" hidden>
+      <fieldset class="days-pick" id="days-pick" hidden>
+        <legend>Days</legend>
+        <div class="toggle" id="days-toggle"></div>
+      </fieldset>
+      <div class="board verdict-board" id="verdict-board" aria-hidden="true"></div>
+      <p class="verdict" id="verdict"></p>
+      <p class="caveat" id="caveat"></p>
+
+      <h2>By part of the day</h2>
+      <p class="hint">Median delay of each train when it reached the station, and how often it
+        was <span id="late-def">5+ minutes</span> late.</p>
+      <div class="table-wrap">
+        <table class="bands" id="bands"></table>
+      </div>
+
+      <h2>Hour by hour</h2>
+      <p class="hint">Median delay by scheduled hour at the station. Pale bars rest on fewer
+        than <span id="min-runs">5</span> trains: don't read much into them.</p>
+      <div class="charts" id="charts"></div>
+
+      <h2>Fast and slow</h2>
+      <ul class="types" id="types"></ul>
+
+      <section id="model" aria-labelledby="model-heading" hidden>
+        <h2 id="model-heading">Towards a delay model</h2>
+        <p class="hint" id="model-note"></p>
+        <ul class="types" id="model-gates"></ul>
+      </section>
+
+      <details class="why">
+        <summary>How these numbers are worked out</summary>
+        <div class="method">
+          <p>NTES's live board is read only when someone presses <em>Check live first</em> or
+            runs <code>sitt-collect</code>, so a train is usually seen a few times as it
+            approaches, not at the moment it leaves.</p>
+          <p>Each train at a station on a day counts <strong>once</strong>, with the delay of
+            its <strong>last</strong> reading, and only if that reading was taken within
+            <span id="close">15</span> minutes of the train's time. Earlier readings often say
+            "on time" for trains that end up late (see <code>docs/live-drift.md</code>), so
+            using them would make things look better than they were.</p>
+          <p>Only real readings of suburban trains are used, never the synthetic test data.</p>
+        </div>
+      </details>
+    </section>
+    <div class="tip" id="tip" role="tooltip" hidden></div>
+  </main>
+
+  <footer class="foot">
+    <p>Patterns from the readings collected so far. They are a description of the past, not a
+      forecast: the recommender on the <a href="/">main page</a> does the predicting.</p>
+  </footer>
+
+  <script src="/static/patterns.js?v=250e9fcf20ba" defer></script>
+</body>
+</html>

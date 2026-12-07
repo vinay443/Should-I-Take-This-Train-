@@ -20,8 +20,16 @@ TILE = 500
 
 
 @functools.lru_cache(maxsize=1)
+def _data() -> dict:
+    return json.loads(DATA.read_text("utf-8"))
+
+
 def _stations() -> dict:
-    return json.loads(DATA.read_text("utf-8"))["stations"]
+    return _data()["stations"]
+
+
+def _heroes() -> dict:
+    return _data().get("heroes", {})
 
 
 def _path(file: str) -> tuple[str, str]:
@@ -45,8 +53,16 @@ def page_url(file: str) -> str:
 def photo(code: str, kind: str) -> dict | None:
     """The day or night photo of a station: big and tile URLs, srcset, and its credit."""
     entry = _stations().get(code, {}).get(kind)
-    if entry is None:
-        return None
+    return None if entry is None else _described(entry)
+
+
+def hero(key: str) -> dict | None:
+    """The photo behind a page's title ("trip", "stations", "patterns", "lines", "metro")."""
+    entry = _heroes().get(key)
+    return None if entry is None else _described(entry)
+
+
+def _described(entry: dict) -> dict:
     file, width = entry["file"], entry["width"]
     return {
         "url": image_url(file, SIZES[-1], width),

@@ -33,6 +33,7 @@ import threading
 from collections.abc import Iterator
 from dataclasses import replace
 from datetime import UTC, date, datetime, time, timedelta
+from html import escape as html_escape
 from pathlib import Path
 
 import duckdb
@@ -760,7 +761,32 @@ def page_html(name: str, version: str, path: str = "/") -> str:
     html = (STATIC / name).read_text("utf-8").replace("<!--rail-->", rail(path))
     for url in VERSIONED:
         html = html.replace(f'"{url}"', f'"{url}?v={version}"')
+    html = HERO_IMG.sub(lambda m: _hero_photo(m.group(1), version), html)
     return html.replace("__VERSION__", version)
+
+
+HERO_IMG = re.compile(r'<img class="hero-art" src="/art/hero/(\w+)\.svg\?v=[^"]*"[^>]*>')
+
+
+def _hero_photo(key: str, version: str) -> str:
+    """A page header's real photo, with its credit; the drawn scene stays as the stand-in
+    when the photo can't load (offline: the drawing is kept with the page)."""
+    drawn = f"/art/hero/{key}.svg?v={version}"
+    photo = picked.hero(key)
+    if photo is None:
+        return f'<img class="hero-art" src="{drawn}" alt="" decoding="async">'
+    credit = photo["credit"]
+    esc = html_escape
+    return (
+        f'<img class="hero-art" src="{esc(photo["url"])}" srcset="{esc(photo["srcset"])}" '
+        f'sizes="100vw" alt="" decoding="async" data-drawn="{drawn}" '
+        "onerror=\"this.onerror=null;this.removeAttribute('srcset');this.src=this.dataset.drawn;"
+        "this.parentElement.querySelector('.hero-credit')?.remove()\">"
+        f'<p class="hero-credit">Photo: {esc(credit["author"])}, '
+        f'<a href="{esc(credit["licence_url"])}" rel="noopener" target="_blank">'
+        f"{esc(credit['licence'])}</a>, "
+        f'<a href="{esc(credit["page"])}" rel="noopener" target="_blank">Wikimedia Commons</a></p>'
+    )
 
 
 def shell_files(version: str = "") -> list[str]:

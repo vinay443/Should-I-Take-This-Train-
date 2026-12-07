@@ -1,5 +1,5 @@
 {
- "_about": "Real photos of each station from Wikimedia Commons, picked by hand (looked at, not guessed): one by day and, where Commons has one, one by night. Shown on the station pages with this credit. Thansit (THS) and Umbermali (OMB) have no usable photo on Commons yet.",
+ "_about": "Real photos of each station from Wikimedia Commons, picked by hand (looked at, not guessed): one by day and, where Commons has one, one by night. Shown on the station pages with this credit. Thansit (THS) and Umbermali (OMB) have no usable photo on Commons yet. 'heroes' are the photos behind each page's title.",
  "stations": {
   "CSMT": {
    "day": {
@@ -839,6 +839,43 @@
     "licence": "CC BY-SA 2.0",
     "licence_url": "https://creativecommons.org/licenses/by-sa/2.0"
    }
+  }
+ },
+ "heroes": {
+  "trip": {
+   "file": "Platform No1, . Dadar Western Railway, Mumbai - panoramio.jpg",
+   "width": 5472,
+   "author": "Udaykumar PR",
+   "licence": "CC BY 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by/3.0"
+  },
+  "stations": {
+   "file": "Chhatrapati Shivaji Maharaj Terminus at night, Mumbai, Maharashtra, India (2016) 1.jpg",
+   "width": 4928,
+   "author": "Mintu500px",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "patterns": {
+   "file": "Crowded Thane station on 31 Dec 2012 02.jpg",
+   "width": 2592,
+   "author": "Dharmadhyaksha",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "lines": {
+   "file": "Ghatkopar railway station from above 04.jpg",
+   "width": 4000,
+   "author": "Pratishkhedekar",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "metro": {
+   "file": "MumbaiMetro - 14Jan2020.jpg",
+   "width": 4032,
+   "author": "UserAlreadyExists",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
   }
  }
 }

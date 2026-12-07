@@ -686,7 +686,7 @@ code { font-size: .9em; background: var(--raised); padding: .08rem .35rem; borde
 .hero-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transform-origin: 50% 70%; }
 .hero::after {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, rgb(12 8 34 / 0) 25%, rgb(12 8 34 / .55) 62%, rgb(12 8 34 / .88));
+  background: linear-gradient(180deg, rgb(12 8 34 / .35), rgb(12 8 34 / 0) 22%, rgb(12 8 34 / .1) 45%, rgb(12 8 34 / .6) 72%, rgb(12 8 34 / .9));
 }
 .hero-text { width: min(46rem, 100% - 2.5rem); margin-inline: auto; padding: 4rem 0 1.6rem; }
 .hero h1, .top.hero h1 {
@@ -719,7 +719,7 @@ code { font-size: .9em; background: var(--raised); padding: .08rem .35rem; borde
 .poster::after {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
-    linear-gradient(180deg, rgb(12 8 34 / .35), rgb(12 8 34 / 0) 18%, rgb(12 8 34 / .15) 32%, rgb(12 8 34 / .72) 55%, rgb(12 8 34 / .95));
+    linear-gradient(180deg, rgb(12 8 34 / .45), rgb(12 8 34 / 0) 16%, rgb(12 8 34 / 0) 50%, rgb(12 8 34 / .55) 74%, rgb(12 8 34 / .9));
 }
 .poster-text { width: min(46rem, 100% - 2.5rem); margin-inline: auto; padding-bottom: 4.2rem; }
 .poster h1 {
@@ -771,7 +771,7 @@ input[type="search"]:focus-visible { outline: none; border-color: var(--focus); 
   transition: transform .3s var(--ease), box-shadow .3s var(--ease);
 }
 .station-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .7s var(--ease); }
-.station-tile::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(12 8 34 / .05) 10%, rgb(12 8 34 / .6) 45%, rgb(12 8 34 / .92)); }
+.station-tile::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(12 8 34 / 0) 35%, rgb(12 8 34 / .45) 62%, rgb(12 8 34 / .9)); }
 .station-tile:hover { transform: translateY(-3px); box-shadow: 0 20px 36px -18px rgb(255 95 168 / .55); }
 .station-tile:hover img { transform: scale(1.07); }
 .station-tile:active { transform: scale(.98); }
@@ -852,6 +852,24 @@ input[type="search"]:focus-visible { outline: none; border-color: var(--focus); 
 .find-photos { margin-top: 1rem; }
 .find-photos p { color: var(--ink-soft); }
 
-/* A station Commons has no night photo of: after dark its day photo is shown darkened and
-   cooled, like the same platform under evening lights. */
-.slide.tint { filter: brightness(.5) saturate(1.3) contrast(1.08) hue-rotate(-14deg); }
+/* A station Commons has no night photo of: after dark its day photo goes deep blue, with a
+   warm glow where the lamps would be, like the same platform in the evening. */
+.slide.tint { filter: brightness(.8) saturate(.9) contrast(1.12); }
+.slides::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.6s ease;
+  background:
+    radial-gradient(60% 45% at 75% 20%, rgb(255 190 110 / .25), transparent 70%),
+    linear-gradient(180deg, rgb(30 34 120 / .85), rgb(14 12 60 / .8));
+  mix-blend-mode: multiply;
+}
+.slides.tinted::after { opacity: 1; }
+
+/* Who took a page header's photo. */
+.hero-credit {
+  position: absolute; top: .7rem; right: .9rem; z-index: 1; margin: 0; max-width: min(26rem, 70%);
+  padding: .25rem .65rem; border-radius: 999px; font-size: .72rem; line-height: 1.3;
+  color: rgb(255 255 255 / .9); background: rgb(12 8 34 / .5);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.hero-credit a { color: #fff; }
+@media (max-width: 34rem) { .hero-credit { left: .75rem; right: .75rem; max-width: none; border-radius: 12px; } }

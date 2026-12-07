@@ -590,3 +590,12 @@ def test_hand_picked_commons_photos_by_time_of_day(db):
     assert (
         listed["DR"]["photo"] == day["tile"] and "Wikimedia Commons" in listed["DR"]["photo_credit"]
     )
+
+
+def test_page_headers_are_real_photos_with_credits(client):
+    for path in ("/", "/stations", "/patterns", "/lines", "/metro"):
+        page = client.get(path).text
+        assert 'class="hero-art" src="https://upload.wikimedia.org/' in page, path
+        assert 'class="hero-credit"' in page and "Wikimedia Commons</a>" in page, path
+        # Offline, the drawing kept with the page stands in.
+        assert 'data-drawn="/art/hero/' in page, path

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Should I take this train?</title>
+  <meta name="description" content="Which Mumbai local to take: predicted delay and crowding for the next trains.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%234c52e6'/><stop offset='.4' stop-color='%23b03fd2'/><stop offset='.7' stop-color='%23ff5fa8'/><stop offset='1' stop-color='%23ff9a52'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='%2314122e'/><circle cx='16' cy='17' r='9' fill='url(%23g)'/><rect x='5' y='19' width='22' height='1.6' fill='%2314122e'/><rect x='5' y='22.4' width='22' height='1.6' fill='%2314122e'/></svg>">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#14122e">
+  <meta name="color-scheme" content="dark">
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Which train?">
+  <link rel="stylesheet" href="/static/styles.css?v=250e9fcf20ba">
+</head>
+<body>
+  <a class="skip" href="#trains">Skip to the trains</a>
+  <nav class="rail" aria-label="App"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>Which train?</span></a><ul class="rail-tabs"><li><a href="/" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3.5 3.5 0 0 1 0 7H9a3.5 3.5 0 0 0 0 7h6.5"/></svg><span>Trip</span></a></li><li><a href="/stations"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5"/><path d="M5.5 10v9.5h13V10"/><rect x="8" y="12.5" width="8" height="3.5" rx="1"/><path d="M10.5 19.5v-2h3v2"/></svg><span>Stations</span></a></li><li><a href="/patterns"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/></svg><span>Patterns</span></a></li><li class="rail-only-phone"><a href="/lines"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="7" cy="17" r="1.6"/></svg><span>Lines</span></a></li><li><a href="/metro"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="14" rx="4"/><path d="M5 11h14"/><circle cx="9" cy="14.5" r="1"/><circle cx="15" cy="14.5" r="1"/><path d="m8 21 2-3.5M16 21l-2-3.5"/></svg><span>Metro</span></a></li></ul><div class="rail-section"><a class="rail-heading" href="/lines" id="rail-lines">Local railways</a><ul class="rail-lines" aria-labelledby="rail-lines"><li><a href="/lines/central" style="--line-colour:#ff5fa8"><span class="dot" aria-hidden="true"></span>Central line</a></li><li><a href="/lines/western" style="--line-colour:#ff8a5b"><span class="dot" aria-hidden="true"></span>Western line</a></li><li><a href="/lines/harbour" style="--line-colour:#5fd4f4"><span class="dot" aria-hidden="true"></span>Harbour line</a></li><li><a href="/lines/transharbour" style="--line-colour:#a98bff"><span class="dot" aria-hidden="true"></span>Trans-Harbour line</a></li><li><a href="/lines/port" style="--line-colour:#ffc46b"><span class="dot" aria-hidden="true"></span>Port line</a></li><li><a href="/lines/vasai_diva" style="--line-colour:#8be3a8"><span class="dot" aria-hidden="true"></span>Vasai Road–Diva line</a></li></ul></div></nav>
+  <header class="top hero">
+    <img class="hero-art" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Platform_No1%2C_._Dadar_Western_Railway%2C_Mumbai_-_panoramio.jpg/1920px-Platform_No1%2C_._Dadar_Western_Railway%2C_Mumbai_-_panoramio.jpg" srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Platform_No1%2C_._Dadar_Western_Railway%2C_Mumbai_-_panoramio.jpg/960px-Platform_No1%2C_._Dadar_Western_Railway%2C_Mumbai_-_panoramio.jpg 960w, https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Platform_No1%2C_._Dadar_Western_Railway%2C_Mumbai_-_panoramio.jpg/1920px-Platform_No1%2C_._Dadar_Western_Railway%2C_Mumbai_-_panoramio.jpg 1920w" sizes="100vw" alt="" decoding="async" data-drawn="/art/hero/trip.svg?v=250e9fcf20ba" onerror="this.onerror=null;this.removeAttribute('srcset');this.src=this.dataset.drawn;this.parentElement.querySelector('.hero-credit')?.remove()"><p class="hero-credit">Photo: Udaykumar PR, <a href="https://creativecommons.org/licenses/by/3.0" rel="noopener" target="_blank">CC BY 3.0</a>, <a href="https://commons.wikimedia.org/wiki/File:Platform_No1%2C_._Dadar_Western_Railway%2C_Mumbai_-_panoramio.jpg" rel="noopener" target="_blank">Wikimedia Commons</a></p>
+    <div class="hero-text">
+      <h1>Should I take this train?</h1>
+      <p class="data-line" id="data-line">Loading the timetable…</p>
+    </div>
+  </header>
+
+  <main>
+    <form class="trip" id="trip" autocomplete="off">
+      <p class="trip-line" id="trip-line">
+        <span id="trip-text"></span>
+        <button type="button" class="link" id="edit-trip" aria-controls="trip">Change</button>
+      </p>
+      <div class="stations">
+        <label class="field">
+          <span>From</span>
+          <input id="from" name="from" list="station-list" required placeholder="Kalyan" spellcheck="false">
+        </label>
+        <button type="button" class="swap" id="swap" aria-label="Swap from and to" title="Swap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v13m0 0-3-3m3 3 3-3M17 20V7m0 0-3 3m3-3 3 3"/></svg>
+        </button>
+        <label class="field">
+          <span>To</span>
+          <input id="to" name="to" list="station-list" required placeholder="CSMT" spellcheck="false">
+        </label>
+      </div>
+      <datalist id="station-list"></datalist>
+
+      <div class="when" role="radiogroup" aria-label="When">
+        <label class="pill"><input type="radio" name="when" value="now" checked> Leaving now</label>
+        <label class="pill"><input type="radio" name="when" value="later"> Another time</label>
+        <span class="later" id="later" hidden>
+          <input type="time" id="at" aria-label="Time">
+          <input type="date" id="date" aria-label="Date (leave empty for the next one)" title="Leave empty: an earlier time than now means tomorrow">
+        </span>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="primary" id="go">Show trains</button>
+        <button type="button" class="secondary" id="live" title="Fetch live running status from NTES once, then show trains">Check live first</button>
+        <button type="button" class="link" id="save">Save this route</button>
+      </div>
+      <div class="saved" id="saved" aria-label="Saved routes"></div>
+    </form>
+
+    <p class="message" id="message" role="status" aria-live="polite" hidden></p>
+
+    <section class="answer" id="answer" hidden aria-labelledby="reason">
+      <p class="stale-note" id="stale" role="alert" hidden></p>
+      <div class="board" id="board" aria-hidden="true"></div>
+      <p class="back" id="back" hidden><button type="button" class="link" id="back-button"></button></p>
+      <p class="reason" id="reason" tabindex="-1"></p>
+      <div class="change" id="change" role="group" aria-labelledby="change-label" hidden></div>
+      <p class="basis" id="basis"></p>
+      <details class="about" id="about">
+        <summary id="about-summary">About these times</summary>
+        <ul class="notes" id="notes"></ul>
+      </details>
+
+      <h2 id="trains-heading">The next trains</h2>
+      <ol class="trains" id="trains" aria-labelledby="trains-heading"></ol>
+
+      <details class="why">
+        <summary>Why this train?</summary>
+        <pre id="explanation"></pre>
+      </details>
+    </section>
+
+    <section class="log" aria-labelledby="log-heading">
+      <h2 id="log-heading" tabindex="-1">How crowded was your train?</h2>
+      <p class="hint">Your reports adjust the crowding estimate for that train and time. Tapped
+        the wrong one? Undo it within 15 minutes.</p>
+      <form id="log-form" class="log-form" autocomplete="off">
+        <label class="field">
+          <span>Boarded at</span>
+          <input id="log-station" list="station-list" required placeholder="Kalyan" spellcheck="false">
+        </label>
+        <label class="field small">
+          <span>Leaving at</span>
+          <input id="log-time" type="time" required>
+        </label>
+        <fieldset class="field small">
+          <legend>Train</legend>
+          <div class="toggle">
+            <label><input type="radio" name="service" value="fast" checked> Fast</label>
+            <label><input type="radio" name="service" value="slow"> Slow</label>
+          </div>
+        </fieldset>
+        <fieldset class="crowd-pick">
+          <legend>Crowding</legend>
+          <div class="crowd-options" id="crowd-options"></div>
+        </fieldset>
+        <button type="submit" class="primary">Log crowding</button>
+      </form>
+      <ul class="reports" id="reports"></ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Times come from Central Railway's timetable, adjusted by past and live delays where
+      there are any. Crowding is a rule-of-thumb estimate, adjusted by your reports.
+      Live status is fetched only when you press <em>Check live first</em>.</p>
+    <p><a href="/api/docs">API</a></p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="/static/app.js?v=250e9fcf20ba" defer></script>
+</body>
+</html>
